@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { profile } from '../data'
 import { LogoMark } from './Logo'
 
@@ -33,10 +34,69 @@ interface ToolbarProps {
   onContact: () => void
 }
 
+function Chevron({ dir }: { dir: -1 | 1 }) {
+  return (
+    <svg viewBox="0 0 10 10" aria-hidden className="size-2.5">
+      <path d={dir < 0 ? 'M6.5 1.5 3 5l3.5 3.5' : 'M3.5 1.5 7 5 3.5 8.5'} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Fade plus a small chevron key at one edge of the section strip, shown only when more is hidden that way. */
+function EdgeHint({ dir, show, onClick }: { dir: -1 | 1; show: boolean; onClick: () => void }) {
+  return (
+    <div
+      className={`pointer-events-none absolute inset-y-0 flex items-center transition-opacity duration-150 ${dir < 0 ? 'left-0 justify-start' : 'right-0 justify-end'} ${show ? 'opacity-100' : 'opacity-0'}`}
+      style={{
+        width: 44,
+        background: `linear-gradient(${dir < 0 ? 'to left' : 'to right'}, rgba(233, 233, 235, 0), #e9e9eb 60%)`,
+      }}
+    >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={onClick}
+        className={`key inline-flex size-6 items-center justify-center rounded-full ${show ? 'pointer-events-auto' : ''}`}
+      >
+        <Chevron dir={dir} />
+      </button>
+    </div>
+  )
+}
+
 export function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onToggleAll, onContact }: ToolbarProps) {
+  // On narrow screens the section strip scrolls sideways; show which way there is more.
+  const strip = useRef<HTMLElement>(null)
+  const [more, setMore] = useState({ left: false, right: false })
+  useEffect(() => {
+    const el = strip.current
+    if (!el) return
+    const measure = () => {
+      const max = el.scrollWidth - el.clientWidth
+      setMore({ left: el.scrollLeft > 2, right: el.scrollLeft < max - 2 })
+    }
+    measure()
+    el.addEventListener('scroll', measure, { passive: true })
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener('scroll', measure)
+      ro.disconnect()
+    }
+  }, [])
+
+  // Keep the current section's segment in view.
+  useEffect(() => {
+    strip.current?.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [activeSection])
+
+  const nudge = (dir: -1 | 1) => strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.6, behavior: 'smooth' })
+
   return (
     <div className="flex h-12 items-center gap-3 px-3">
-      <nav aria-label="Sections" className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
+      <div className="relative min-w-0 flex-1">
+      <nav ref={strip} aria-label="Sections" className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="segmented">
           {nav.map((item, i) => {
             const on = item.id === activeSection
@@ -62,6 +122,9 @@ export function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onT
           })}
         </div>
       </nav>
+      <EdgeHint dir={-1} show={more.left} onClick={() => nudge(-1)} />
+      <EdgeHint dir={1} show={more.right} onClick={() => nudge(1)} />
+      </div>
 
       <button
         type="button"
