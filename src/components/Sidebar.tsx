@@ -39,7 +39,7 @@ export function SourceList({ nav, activeSection, onSection, onHome }: Props) {
             }`}
           >
             <span className={activeSection === null ? 'lamp' : 'size-[7px] rounded-full border border-zinc-400/70'} aria-hidden />
-            <span aria-hidden />
+            <span className={`text-[11px] tnum ${activeSection === null ? 'font-semibold text-accent' : 'text-zinc-400'}`}>00</span>
             <span>All sections</span>
           </button>
         </li>
