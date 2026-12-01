@@ -1,6 +1,6 @@
-import { education, sections, skills, societies, type Section } from './data'
+import { education, memberships, sections, toolkit, type Section } from './data'
 
-export type CardKind = 'entries' | 'societies' | 'education' | 'skills' | 'contact'
+export type CardKind = 'entries' | 'education' | 'toolkit' | 'contact'
 
 /** One album card on the shelf. Each card opens to its own track list. */
 export interface Card {
@@ -13,17 +13,15 @@ export interface Card {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
+function subtitleFor(s: Section) {
+  if (s.id === 'organizations') return plural(s.entries.length + memberships.length, 'organization', 'organizations')
+  return plural(s.entries.length, 'entry', 'entries')
+}
+
 export const cards: Card[] = [
-  ...sections.map((s) => ({
-    id: s.id,
-    label: s.label,
-    kind: 'entries' as const,
-    subtitle: plural(s.entries.length, 'entry', 'entries'),
-    section: s,
-  })),
-  { id: 'societies', label: 'Societies', kind: 'societies', subtitle: plural(societies.length, 'membership', 'memberships') },
-  { id: 'education', label: 'Education', kind: 'education', subtitle: plural(education.length, 'school', 'schools') },
-  { id: 'skills', label: 'Skills', kind: 'skills', subtitle: plural(skills.length, 'group', 'groups') },
+  ...sections.map((s) => ({ id: s.id, label: s.label, kind: 'entries' as const, subtitle: subtitleFor(s), section: s })),
+  { id: 'education', label: 'Education', kind: 'education', subtitle: `${plural(education.length, 'school', 'schools')}, honors` },
+  { id: 'toolkit', label: 'Toolkit', kind: 'toolkit', subtitle: plural(toolkit.length, 'group', 'groups') },
   { id: 'contact', label: 'Contact', kind: 'contact', subtitle: 'Email and LinkedIn' },
 ]
 

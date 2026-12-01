@@ -9,7 +9,7 @@ export interface Entry {
   role: string
   place?: string
   dates: string
-  /** Resume bullets, shown while the entry is closed. */
+  /** Resume bullets. */
   bullets: string[]
   /** Full description, shown in one piece when the entry is opened. */
   writeup: string[]
@@ -36,9 +36,17 @@ export const profile = {
     { k: 'Upcoming', v: 'CrowdStrike, Intelligence Launch Intern, Summer 2027' },
     { k: 'Focus', v: 'Threat research, geopolitics, cyber and financial crime' },
     { k: 'Based', v: 'Nashville, TN / Port Washington, NY' },
+    { k: 'Interests', v: 'Distance running, golf, hip-hop, trading' },
   ],
 }
 
+/**
+ * Sections that open to a list of entries.
+ * Upcoming: roles already lined up.
+ * Investigations: tracing and detection work on real incidents and data.
+ * Research: written analysis and open-source research.
+ * Organizations: roles in clubs and societies (memberships are listed below).
+ */
 export const sections: Section[] = [
   {
     id: 'upcoming',
@@ -47,7 +55,7 @@ export const sections: Section[] = [
       {
         id: 'crowdstrike',
         org: 'CrowdStrike',
-        role: 'Incoming Intelligence Launch Intern',
+        role: 'Intelligence Launch Intern',
         dates: 'Summer 2027',
         bullets: ['Intelligence Launch Intern for Summer 2027'],
         writeup: ['I accepted the offer in November 2026 and start in Summer 2027.'],
@@ -59,7 +67,7 @@ export const sections: Section[] = [
       {
         id: 'rocca',
         org: 'Research on Conflict and Collective Action (ROCCA) Lab',
-        role: 'Incoming Researcher, Vanderbilt University',
+        role: 'Researcher, Vanderbilt University',
         place: 'Nashville, TN',
         dates: 'Spring 2027',
         bullets: ['Accepted to the ROCCA Lab’s Spring 2027 research cohort'],
@@ -74,13 +82,13 @@ export const sections: Section[] = [
     ],
   },
   {
-    id: 'projects',
-    label: 'Projects',
+    id: 'investigations',
+    label: 'Investigations',
     entries: [
       {
         id: 'solv',
         org: 'Solv Protocol Exploit Post-Mortem',
-        role: 'Independent Project',
+        role: 'Independent investigation',
         place: 'Remote',
         dates: 'Jul 2026 to Aug 2026',
         bullets: [
@@ -102,6 +110,75 @@ export const sections: Section[] = [
           { k: 'Tornado Cash deposits', v: '57' },
           { k: 'Lookalike addresses', v: '37+' },
           { k: 'Report', v: '21 pages' },
+        ],
+      },
+      {
+        id: 'fraud',
+        org: 'Credit Card Fraud Detection',
+        role: 'Independent analysis',
+        place: 'Remote',
+        dates: 'Jan 2026 to Feb 2026',
+        bullets: [
+          'Analyzed PCA-transformed features on 284,807 card transactions in SQL and Power BI, isolating 2 fraud indicators',
+          'Tuned detection thresholds into a monitoring framework flagging ~250 likely fraudulent transactions',
+        ],
+        writeup: [
+          '284,807 card transactions. The features were already PCA-transformed, so none of them had readable names. I used SQL and Power BI to find which ones actually separated fraud from normal activity. Two did.',
+          'I set detection thresholds on those two indicators and built a monitoring framework around them. It flags about 250 transactions as likely fraud.',
+        ],
+        figures: [
+          { k: 'Transactions', v: '284,807' },
+          { k: 'Indicators', v: '2' },
+          { k: 'Flagged', v: '~250' },
+          { k: 'Tools', v: 'SQL, Power BI' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'research',
+    label: 'Research',
+    entries: [
+      {
+        id: 'drones',
+        org: 'Chinese Drone Supply Chains',
+        role: 'Research and Engineering Team, Vanderbilt National Defense Society',
+        place: 'Nashville, TN',
+        dates: 'Oct 2026 to Present',
+        bullets: [
+          'Map Chinese drone components and supply chains via OSINT on foreign-language product listings and vendor sites',
+          'Identify the companies and individuals behind key components to support future reverse-engineering efforts',
+        ],
+        writeup: [
+          'I map the parts inside Chinese-made drones and where they come from, mostly by reading product listings and vendor sites in the original language.',
+          'The goal is names. I trace key components back to the companies and people who make them, so the team has something to work from when it starts reverse-engineering.',
+          'It keeps raising the same policy question. How much do export controls, sourcing rules, and procurement limit what the United States can build?',
+        ],
+        figures: [
+          { k: 'Method', v: 'OSINT' },
+          { k: 'Sources', v: 'Foreign-language listings' },
+          { k: 'Output', v: 'Companies, individuals' },
+        ],
+      },
+      {
+        id: 'tracing',
+        org: 'Following the Money: Chainalysis vs. TRM Labs',
+        role: 'Cohort research report, Vanderbilt Blockchain',
+        place: 'Nashville, TN',
+        dates: 'Nov 2026',
+        bullets: [
+          'Compared the two largest crypto-tracing firms on label quality, court record, and how fast a label turns into a freeze',
+          'Covered ICE’s $94.7M no-bid contract to TRM Labs and Chainalysis’s lawsuit over it',
+          'Proposed an open attribution benchmark and an appeals process for frozen funds',
+        ],
+        writeup: [
+          'Chainalysis and TRM Labs are the two biggest names in crypto tracing. Both sell attribution, a best guess at who is behind an address.',
+          'My take. Chainalysis has the deeper data and the longer court record. TRM is winning on speed because it’s plugged into the exchanges and stablecoin issuers that can freeze money. That speed is why ICE gave it a $94.7M no-bid contract, which Chainalysis sued over.',
+          'The bigger problem for both is that nobody outside can audit their labels. An open attribution benchmark, or an appeals layer for frozen funds, would fix part of that.',
+        ],
+        figures: [
+          { k: 'ICE contract', v: '$94.7M' },
+          { k: 'Firms', v: 'Chainalysis, TRM Labs' },
         ],
       },
       {
@@ -128,53 +205,24 @@ export const sections: Section[] = [
           { k: 'Audience', v: '80+' },
         ],
       },
-      {
-        id: 'fraud',
-        org: 'Credit Card Fraud Detection Analysis',
-        role: 'Independent Project',
-        place: 'Remote',
-        dates: 'Jan 2026 to Feb 2026',
-        bullets: [
-          'Analyzed PCA-transformed features on 284,807 card transactions in SQL and Power BI, isolating 2 fraud indicators',
-          'Tuned detection thresholds into a monitoring framework flagging ~250 likely fraudulent transactions',
-        ],
-        writeup: [
-          '284,807 card transactions. The features were already PCA-transformed, so none of them had readable names. I used SQL and Power BI to find which ones actually separated fraud from normal activity. Two did.',
-          'I set detection thresholds on those two indicators and built a monitoring framework around them. It flags about 250 transactions as likely fraud.',
-        ],
-        figures: [
-          { k: 'Transactions', v: '284,807' },
-          { k: 'Indicators', v: '2' },
-          { k: 'Flagged', v: '~250' },
-          { k: 'Tools', v: 'SQL, Power BI' },
-        ],
-      },
     ],
   },
   {
-    id: 'leadership',
-    label: 'Leadership',
+    id: 'organizations',
+    label: 'Organizations',
     entries: [
       {
         id: 'nds',
         org: 'Vanderbilt National Defense Society',
-        role: 'Director of External Relations; Research and Engineering Team Member',
+        role: 'Director of External Relations',
         place: 'Nashville, TN',
         dates: 'Oct 2026 to Present',
-        bullets: [
-          'Build partnerships with defense and national security industry leaders; run speaker events and programs',
-          'Map Chinese drone components and supply chains via OSINT on foreign-language product listings and vendor sites',
-          'Identify the companies and individuals behind key components to support future reverse-engineering efforts',
-        ],
+        bullets: ['Build partnerships with defense and national security industry leaders; run speaker events and programs'],
         writeup: [
           'As Director of External Relations, I build relationships with defense and national security leaders. I run our speaker events from first outreach through scheduling, logistics, and communications.',
-          'I also work on the society’s research and engineering team. I map the parts inside Chinese-made drones and where they come from, mostly by reading product listings and vendor sites in the original language. The goal is names. I trace key components back to the companies and people who make them, so the team has something to work from when it starts reverse-engineering.',
-          'It keeps raising the same policy question. How much do export controls, sourcing rules, and procurement limit what the United States can build?',
+          'I also sit on the society’s research and engineering team. That work is under Research.',
         ],
-        figures: [
-          { k: 'Role', v: 'Director of External Relations' },
-          { k: 'Method', v: 'OSINT' },
-        ],
+        figures: [{ k: 'Role', v: 'Director of External Relations' }],
       },
       {
         id: 'vb',
@@ -187,14 +235,11 @@ export const sections: Section[] = [
           'Produce technical blockchain research and market analyses to inform decisions for the club’s $150K crypto fund',
         ],
         writeup: [
-          'Three months on how blockchains work at the protocol level. Mechanics, smart contracts, decentralized protocols, and the systems built on them. Each cohort member produces technical research reports applying it.',
-          'My cohort report, “Following the Money,” compares Chainalysis and TRM Labs, the two biggest names in crypto tracing. Both sell attribution, a best guess at who is behind an address.',
-          'My take. Chainalysis has the deeper data and the longer court record. TRM is winning on speed because it’s plugged into the exchanges and stablecoin issuers that can freeze money. That speed is why ICE gave it a $94.7M no-bid contract, which Chainalysis sued over. The bigger problem for both is that nobody outside can audit their labels.',
+          'Three months on how blockchains work at the protocol level. Mechanics, smart contracts, decentralized protocols, and the systems built on them. Each cohort member produces technical research reports applying it. Mine is under Research.',
           'I also present market analyses that feed the club’s decisions on its $150K crypto fund.',
         ],
         figures: [
           { k: 'Cohort', v: '3 months' },
-          { k: 'Report', v: 'Chainalysis vs. TRM Labs' },
           { k: 'Fund', v: '$150K' },
         ],
       },
@@ -202,15 +247,14 @@ export const sections: Section[] = [
   },
 ]
 
-export const societies = [
-  { org: 'Vanderbilt National Defense Society', role: 'Director of External Relations', school: 'Vanderbilt' },
-  { org: 'PAE (National Security Society)', role: 'Member', school: 'Vanderbilt' },
-  { org: 'Alexander Hamilton Society', role: 'Member', school: 'Vanderbilt' },
-  { org: 'Vanderbilt Freedom Initiative', role: 'Member', school: 'Vanderbilt' },
-  { org: 'Vanderbilt Blockchain', role: 'Cohort Member', school: 'Vanderbilt' },
-  { org: 'Finance Society', role: 'Member', school: 'Binghamton' },
-  { org: 'Prediction and Financial Markets Club', role: 'Member', school: 'Binghamton' },
-  { org: 'Accounting Association', role: 'Member', school: 'Binghamton' },
+/** Clubs and societies without a separate role write-up. */
+export const memberships = [
+  { org: 'PAE (National Security Society)', school: 'Vanderbilt' },
+  { org: 'Alexander Hamilton Society', school: 'Vanderbilt' },
+  { org: 'Vanderbilt Freedom Initiative', school: 'Vanderbilt' },
+  { org: 'Finance Society', school: 'Binghamton' },
+  { org: 'Prediction and Financial Markets Club', school: 'Binghamton' },
+  { org: 'Accounting Association', school: 'Binghamton' },
 ]
 
 export const education = [
@@ -233,11 +277,13 @@ export const education = [
   },
 ]
 
-export const skills = [
-  { k: 'Threat intelligence', v: 'OSINT, MITRE ATT&CK, IOC Extraction, SPF/DKIM/DMARC Analysis, Blockchain Forensics' },
-  { k: 'Tools', v: 'Python, SQL, PostgreSQL, Power BI, Excel, GIS (QGIS), urlscan.io, VirusTotal, MetaSleuth, Arkham' },
+export const honors = ['Dean’s List (2x)', 'AP Scholar With Distinction', 'National Merit Scholar Commended', 'AATI NIE Bronze (2x)']
+
+/** Skills, grouped by what they're used for. */
+export const toolkit = [
+  { k: 'Threat intelligence', v: 'OSINT, MITRE ATT&CK, IOC extraction, SPF/DKIM/DMARC analysis, blockchain forensics' },
+  { k: 'Investigation tools', v: 'MetaSleuth, Arkham, urlscan.io, VirusTotal' },
+  { k: 'Data and analysis', v: 'Python, SQL, PostgreSQL, Power BI, Excel, QGIS' },
+  { k: 'Research and writing', v: 'Academic writing, geopolitical risk, policy analysis' },
   { k: 'AI tooling', v: 'Claude, LM Studio, Grok Build. Agentic tooling, automation, modified open-weight models' },
-  { k: 'Analysis', v: 'Academic Writing, Geopolitical Risk, Policy Analysis' },
-  { k: 'Honors', v: 'Dean’s List (2x), AP Scholar With Distinction, National Merit Scholar Commended, AATI NIE Bronze (2x)' },
-  { k: 'Interests', v: 'Distance Running (Track and Field, Cross Country), Golf, Hip-Hop Music, Trading' },
 ]

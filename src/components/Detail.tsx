@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { education, skills, societies, type Entry } from '../data'
+import { education, honors, memberships, toolkit, type Entry } from '../data'
 import type { Card } from '../library'
 import { ContactRows } from './Contact'
 import { Cover } from './Cover'
@@ -33,6 +33,25 @@ function ColumnHeads({ cols, template }: { cols: string[]; template: string }) {
         </span>
       ))}
     </div>
+  )
+}
+
+function SubHead({ children }: { children: string }) {
+  return <div className="bevel-strip groove px-5 py-2 text-[11px] font-medium text-zinc-500">{children}</div>
+}
+
+/** Plain numbered rows: a title and an optional note on the right. */
+function PlainRows({ rows }: { rows: { title: string; note?: string }[] }) {
+  return (
+    <ol>
+      {rows.map((r, i) => (
+        <li key={r.title} className={`grid grid-cols-[28px_1fr_auto] items-baseline gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''} ${stripe(i)}`}>
+          <span className="text-[13px] text-zinc-400 tnum">{pad2(i + 1)}</span>
+          <span className="letterpress min-w-0 text-[15px] font-medium text-zinc-900">{r.title}</span>
+          <span className="text-[12px] text-zinc-500">{r.note}</span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -123,6 +142,12 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
               </Track>
             ))}
           </ol>
+          {card.id === 'organizations' && (
+            <>
+              <SubHead>Memberships</SubHead>
+              <PlainRows rows={memberships.map((m) => ({ title: m.org, note: m.school }))} />
+            </>
+          )}
         </>
       )
 
@@ -154,34 +179,17 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
               </Track>
             ))}
           </ol>
+          <SubHead>Honors</SubHead>
+          <PlainRows rows={honors.map((h) => ({ title: h }))} />
         </>
       )
 
-    case 'societies':
-      return (
-        <>
-          <ColumnHeads cols={['#', 'Organization', 'School']} template="grid-cols-[28px_1fr_auto]" />
-          <ol>
-            {societies.map((s, i) => (
-              <li key={s.org} className={`grid grid-cols-[28px_1fr_auto] items-baseline gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''} ${stripe(i)}`}>
-                <span className="text-[13px] text-zinc-400 tnum">{pad2(i + 1)}</span>
-                <span className="min-w-0">
-                  <span className="letterpress block text-[15px] font-medium text-zinc-900">{s.org}</span>
-                  <span className="block text-[13px] text-zinc-600">{s.role}</span>
-                </span>
-                <span className="text-[12px] text-zinc-500">{s.school}</span>
-              </li>
-            ))}
-          </ol>
-        </>
-      )
-
-    case 'skills':
+    case 'toolkit':
       return (
         <>
           <ColumnHeads cols={['#', 'Group', '']} template="grid-cols-[28px_1fr]" />
           <ol>
-            {skills.map((s, i) => (
+            {toolkit.map((s, i) => (
               <li key={s.k} className={`grid grid-cols-[28px_1fr] gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''} ${stripe(i)}`}>
                 <span className="pt-[2px] text-[13px] text-zinc-400 tnum">{pad2(i + 1)}</span>
                 <span className="min-w-0">
@@ -215,11 +223,11 @@ export function Detail({ card, index, open, selected, onToggle, onBack }: Props)
         </span>
       </div>
 
-      <div className="grid grid-cols-[112px_1fr] items-end gap-5 px-5 pb-6 pt-6 sm:grid-cols-[168px_1fr] sm:gap-7 lg:px-8 lg:pt-8">
+      <div className="grid grid-cols-1 items-end gap-4 px-5 pb-6 pt-6 [&>:first-child]:w-[120px] sm:grid-cols-[168px_1fr] sm:gap-7 sm:[&>:first-child]:w-auto lg:px-8 lg:pt-8">
         <Cover card={card} index={index} size="sm" />
         <div className="min-w-0 pb-1">
           <p className="text-[12px] font-semibold text-accent tnum">Section {pad2(index + 1)}</p>
-          <h1 className="letterpress mt-1 text-[32px] font-bold leading-none tracking-[-0.04em] text-zinc-900 sm:text-[44px]">{card.label}</h1>
+          <h1 className="letterpress mt-1 text-[32px] font-bold leading-none tracking-[-0.04em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
           <p className="mt-2 text-[14px] text-zinc-500">{card.subtitle}</p>
         </div>
       </div>
