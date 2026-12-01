@@ -113,6 +113,13 @@ export default function App() {
             goHome()
           }
           break
+        case '0':
+          // 0 returns to the shelf from any section.
+          if (view) {
+            e.preventDefault()
+            goHome()
+          }
+          break
         case 'c':
           openCard('contact')
           break
