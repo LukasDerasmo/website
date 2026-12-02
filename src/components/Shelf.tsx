@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { cards } from '../library'
 import { Cover } from './Cover'
 import { ProfileHero } from './Sidebar'
@@ -15,22 +15,35 @@ const clamp = (i: number) => Math.max(0, Math.min(last, i))
 const soft = (p: number) => Math.max(-0.35, Math.min(last + 0.35, p))
 
 /**
- * Places a cover by its (fractional) distance from the front.
+ * Places one cover by its (fractional) distance from the front, writing straight to the element.
  * Each cover carries its own perspective, so stacking follows z-index and clicks land on what you see.
+ * Only transform, z-index and opacity change, so the GPU moves pre-drawn covers instead of repainting them.
  */
-function placement(d: number, w: number): CSSProperties {
+function set(el: HTMLElement, prop: 'zIndex' | 'opacity' | 'pointerEvents' | 'transition', value: string) {
+  if (el.style[prop] !== value) el.style[prop] = value
+}
+
+/** Compositor-run glide: once a cover is given its destination, the GPU animates it, so a busy CPU can't stutter it. */
+const GLIDE_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
+const GLIDE = `transform 460ms ${GLIDE_EASE}, opacity 300ms ease`
+const SHADE_GLIDE = `opacity 460ms ${GLIDE_EASE}`
+
+function place(li: HTMLElement, shade: HTMLElement | null, d: number, w: number, animate: boolean) {
+  set(li, 'transition', animate ? GLIDE : 'none')
+  if (shade) set(shade, 'transition', animate ? SHADE_GLIDE : 'none')
   const ad = Math.abs(d)
   const side = Math.sign(d)
   const t = Math.min(ad, 1)
   const x = side * (t * w * 0.62 + Math.max(ad - 1, 0) * w * 0.3)
   const z = -w * 0.55 * t
   const r = -side * 62 * t
-  return {
-    transform: `translateX(calc(-50% + ${x}px)) perspective(1100px) translateZ(${z}px) rotateY(${r}deg)`,
-    zIndex: 100 - Math.round(ad * 10),
-    opacity: ad > 4.2 ? 0 : 1,
-    pointerEvents: ad > 3.5 ? 'none' : undefined,
-  }
+  li.style.transform = `translateX(${x - w / 2}px) perspective(1100px) translateZ(${z}px) rotateY(${r}deg)`
+  // Only touch the rest when it actually changes; rewriting the same value still costs a style pass.
+  set(li, 'zIndex', String(100 - Math.round(ad * 10)))
+  set(li, 'opacity', ad > 4.2 ? '0' : '1')
+  set(li, 'pointerEvents', ad > 3.5 ? 'none' : '')
+  // Side covers dim with a dark overlay rather than a filter, which would force a repaint every frame.
+  if (shade) set(shade, 'opacity', (0.12 * t).toFixed(3))
 }
 
 /** Home view: name block, then every section as a cover in a 3D carousel with a reflective floor. */
@@ -38,74 +51,47 @@ export function Shelf({ active, onActive, onOpen }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const [w, setW] = useState(240)
 
-  // Continuous scroll position; whole numbers are resting positions.
-  // Every input moves a target, and a per-frame glide eases the covers toward it.
-  const [pos, setPosState] = useState(active)
+  // Scroll position; whole numbers are resting positions.
+  // Glides (keys, clicks, wheel notches, snapping) hand each cover its destination once and let the GPU animate it.
+  // Drags and trackpad swipes write positions directly so the covers stay under the finger.
   const posRef = useRef(active)
-  const targetRef = useRef(active)
-  const frame = useRef(0)
-  const lastTick = useRef(0)
+  const items = useRef<(HTMLLIElement | null)[]>([])
+  const shades = useRef<(HTMLSpanElement | null)[]>([])
+  const wRef = useRef(w)
+  wRef.current = w
+  /** The cover nearest the front, for the label. Updates only when it changes. */
+  const [nearest, setNearest] = useState(active)
 
   /** Hides the drag hint once the visitor has moved the carousel. */
-  const [browsed, setBrowsed] = useState(false)
-  useEffect(() => {
-    if (pos !== active || active !== 0) setBrowsed(true)
-  }, [pos, active])
+  const [browsed, setBrowsed] = useState(active !== 0)
 
-  const setPos = (p: number) => {
+  /** Moves every cover to a position, either gliding there or jumping (for drags). */
+  const paint = useCallback((p: number, animate: boolean) => {
     posRef.current = p
-    setPosState(p)
-  }
-
-  const tick = useCallback((now: number) => {
-    const dt = Math.min(64, now - (lastTick.current || now - 16.7))
-    lastTick.current = now
-    const from = posRef.current
-    const to = targetRef.current
-    // Same easing at any frame rate: close about 22% of the gap every 60th of a second,
-    // so the further there is to go, the faster the covers move.
-    const next = from + (to - from) * (1 - Math.pow(0.78, dt / 16.7))
-    if (Math.abs(to - next) < 0.0015) {
-      posRef.current = to
-      setPosState(to)
-      frame.current = 0
-      lastTick.current = 0
-      return
-    }
-    posRef.current = next
-    setPosState(next)
-    frame.current = requestAnimationFrame(tick)
+    const glide = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    items.current.forEach((li, i) => li && place(li, shades.current[i], i - p, wRef.current, glide))
+    const n = clamp(Math.round(p))
+    setNearest((prev) => (prev === n ? prev : n))
+    if (p !== 0) setBrowsed(true)
   }, [])
 
-  /** Glides toward a position. Jumps straight there when the visitor prefers less motion. */
-  const glideTo = useCallback(
-    (t: number) => {
-      targetRef.current = t
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        posRef.current = t
-        setPosState(t)
-        return
-      }
-      if (!frame.current) frame.current = requestAnimationFrame(tick)
-    },
-    [tick],
-  )
-  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+  // Lay the covers out on first render and whenever the cover size changes.
+  useLayoutEffect(() => paint(posRef.current, false), [w, paint])
 
   /** Glides to the nearest cover and reports it as the front one. */
   const settle = useCallback(
     (p: number) => {
       const r = clamp(Math.round(p))
-      glideTo(r)
+      paint(r, true)
       if (r !== active) onActive(r)
     },
-    [active, glideTo, onActive],
+    [active, paint, onActive],
   )
 
   // Arrow keys, number keys and clicks on side covers change `active` from outside.
   useEffect(() => {
-    if (targetRef.current !== active) glideTo(active)
-  }, [active, glideTo])
+    if (posRef.current !== active) paint(active, true)
+  }, [active, paint])
 
   // Cover size follows the pane width.
   useEffect(() => {
@@ -127,24 +113,28 @@ export function Shelf({ active, onActive, onOpen }: Props) {
       let delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
       if (delta === 0) return
       // At either end, let an outward scroll pass through to the page.
-      if ((delta < 0 && targetRef.current <= 0) || (delta > 0 && targetRef.current >= last)) return
+      if ((delta < 0 && posRef.current <= 0) || (delta > 0 && posRef.current >= last)) return
       e.preventDefault()
 
       if (e.deltaMode === 1) delta *= 33 // lines to pixels
       if (e.deltaMode === 2) delta *= 300 // pages to pixels
-      // Mouse wheels send big jumps (100px or more a notch, depending on the system): at most one cover per notch.
-      // Trackpads send many small ones: follow the fingers at drag speed.
-      const perCover = Math.abs(delta) >= 50 ? Math.max(100, Math.abs(delta)) : w * 0.55
-      glideTo(soft(targetRef.current + delta / perCover))
+      // Mouse wheels send big jumps (100px or more a notch): one cover per notch, gliding.
+      // Fast spinning keeps adding notches, so it carries straight through several covers.
+      if (Math.abs(delta) >= 50) {
+        settle(Math.round(posRef.current) + Math.sign(delta))
+        return
+      }
+      // Trackpads send many small ones: follow the fingers directly, then snap when they stop.
       window.clearTimeout(wheelTimer.current)
-      wheelTimer.current = window.setTimeout(() => settle(targetRef.current), 130)
+      paint(soft(posRef.current + delta / (w * 0.55)), false)
+      wheelTimer.current = window.setTimeout(() => settle(posRef.current), 130)
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => {
       el.removeEventListener('wheel', onWheel)
       window.clearTimeout(wheelTimer.current)
     }
-  }, [w, settle, glideTo])
+  }, [w, settle, paint])
 
   // Drag with mouse, finger or pen: covers follow 1:1, and a flick carries on before settling.
   // A drag never counts as a click.
@@ -161,8 +151,6 @@ export function Shelf({ active, onActive, onOpen }: Props) {
     if (!d.moved && Math.abs(dx) < 5) return
     if (!d.moved) {
       d.moved = true
-      cancelAnimationFrame(frame.current)
-      frame.current = 0
       stage.current?.setPointerCapture(e.pointerId)
     }
     const now = performance.now()
@@ -171,9 +159,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
     d.v = d.v * 0.6 + (-(e.clientX - d.lastX) / (w * 0.55) / step) * 0.4
     d.lastX = e.clientX
     d.lastT = now
-    const p = soft(d.start - dx / (w * 0.55))
-    targetRef.current = p
-    setPos(p)
+    paint(soft(d.start - dx / (w * 0.55)), false)
   }
   const endDrag = () => {
     const d = drag.current
@@ -192,7 +178,6 @@ export function Shelf({ active, onActive, onOpen }: Props) {
   }
 
   // The label follows the live position, so it stays accurate mid-scroll.
-  const nearest = clamp(Math.round(pos))
   const current = cards[nearest]
 
   return (
@@ -212,13 +197,15 @@ export function Shelf({ active, onActive, onOpen }: Props) {
         >
           <ul className="absolute inset-x-0 top-6">
             {cards.map((card, i) => {
-              const d = i - pos
               const front = i === active
               return (
                 <li
                   key={card.id}
-                  className="absolute left-1/2 top-0 will-change-transform"
-                  style={{ width: w, ...placement(d, w) }}
+                  ref={(el) => {
+                    items.current[i] = el
+                  }}
+                  className="absolute left-1/2 top-0 will-change-transform [backface-visibility:hidden] [contain:layout_style]"
+                  style={{ width: w }}
                 >
                   <button
                     type="button"
@@ -226,16 +213,22 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                     onClick={() => (front ? onOpen(card.id) : onActive(i))}
                     aria-label={front ? `Open ${card.label}` : `Show ${card.label}`}
                     aria-keyshortcuts={String(i + 1)}
-                    className="block w-full rounded-[8px]"
-                    style={{ filter: `brightness(${1 - 0.12 * Math.min(Math.abs(d), 1)})` }}
+                    className="relative block w-full rounded-[8px]"
                     draggable={false}
                   >
                     <Cover card={card} index={i} />
+                    <span
+                      aria-hidden
+                      ref={(el) => {
+                        shades.current[i] = el
+                      }}
+                      className="pointer-events-none absolute inset-0 rounded-[8px] bg-black opacity-0 will-change-[opacity]"
+                    />
                   </button>
 
                   {/* Mirror image on the floor, faded into the floor color. */}
                   <div aria-hidden className="pointer-events-none relative mt-[3px] overflow-hidden rounded-[8px]">
-                    <div className="-scale-y-100" style={{ filter: `brightness(${1 - 0.12 * Math.min(Math.abs(d), 1)})` }}>
+                    <div className="-scale-y-100">
                       <Cover card={card} index={i} plain />
                     </div>
                     <div className="reflection-fade absolute inset-0" />

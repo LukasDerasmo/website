@@ -161,27 +161,6 @@ export const sections: Section[] = [
         ],
       },
       {
-        id: 'tracing',
-        org: 'Following the Money: Chainalysis vs. TRM Labs',
-        role: 'Cohort research report, Vanderbilt Blockchain',
-        place: 'Nashville, TN',
-        dates: 'Nov 2026',
-        bullets: [
-          'Compared the two largest crypto-tracing firms on label quality, court record, and how fast a label turns into a freeze',
-          'Covered ICE’s $94.7M no-bid contract to TRM Labs and Chainalysis’s lawsuit over it',
-          'Proposed an open attribution benchmark and an appeals process for frozen funds',
-        ],
-        writeup: [
-          'Chainalysis and TRM Labs are the two biggest names in crypto tracing. Both sell attribution, a best guess at who is behind an address.',
-          'My take. Chainalysis has the deeper data and the longer court record. TRM is winning on speed because it’s plugged into the exchanges and stablecoin issuers that can freeze money. That speed is why ICE gave it a $94.7M no-bid contract, which Chainalysis sued over.',
-          'The bigger problem for both is that nobody outside can audit their labels. An open attribution benchmark, or an appeals layer for frozen funds, would fix part of that.',
-        ],
-        figures: [
-          { k: 'ICE contract', v: '$94.7M' },
-          { k: 'Firms', v: 'Chainalysis, TRM Labs' },
-        ],
-      },
-      {
         id: 'china',
         org: 'Institutional Resilience and Democratic Collapse in China’s Contested Territories',
         role: 'Undergraduate Researcher, Binghamton University',
@@ -235,7 +214,7 @@ export const sections: Section[] = [
           'Produce technical blockchain research and market analyses to inform decisions for the club’s $150K crypto fund',
         ],
         writeup: [
-          'Three months on how blockchains work at the protocol level. Mechanics, smart contracts, decentralized protocols, and the systems built on them. Each cohort member produces technical research reports applying it. Mine is under Research.',
+          'Three months on how blockchains work at the protocol level. Mechanics, smart contracts, decentralized protocols, and the systems built on them. Each cohort member produces technical research reports applying it.',
           'I also present market analyses that feed the club’s decisions on its $150K crypto fund.',
         ],
         figures: [
