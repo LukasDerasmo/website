@@ -6,17 +6,19 @@ interface Look {
   ink: string
   sub: string
   num: string
+  /** Color the cover casts on the floor, as r, g, b. */
+  floor: string
 }
 
 /** One plate color per card, so the shelf reads like a row of records. */
 const looks: Record<string, Look> = {
-  upcoming: { bg: 'linear-gradient(160deg, #52525b 0%, #27272a 55%, #18181b 100%)', ink: '#fafafa', sub: 'rgba(250,250,250,0.6)', num: '#f2701e' },
-  investigations: { bg: 'linear-gradient(160deg, #f4ece0 0%, #e4d6c1 60%, #d3c2a8 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c' },
-  research: { bg: 'linear-gradient(160deg, #dde3e9 0%, #bfc8d2 60%, #a9b4c0 100%)', ink: '#1f2933', sub: 'rgba(31,41,51,0.6)', num: '#b4470c' },
-  organizations: { bg: 'linear-gradient(160deg, #e6e9de 0%, #cbd1bd 60%, #b6bea4 100%)', ink: '#26291f', sub: 'rgba(38,41,31,0.6)', num: '#b4470c' },
-  education: { bg: 'linear-gradient(160deg, #fdfbf6 0%, #efe9dc 60%, #e2dac8 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c' },
-  toolkit: { bg: 'linear-gradient(160deg, #eeeef0 0%, #d4d4d8 60%, #bdbdc3 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c' },
-  contact: { bg: 'linear-gradient(160deg, #3b4a63 0%, #22304a 55%, #141d31 100%)', ink: '#f8fafc', sub: 'rgba(248,250,252,0.6)', num: '#f2701e' },
+  upcoming: { bg: 'linear-gradient(160deg, #52525b 0%, #27272a 55%, #18181b 100%)', ink: '#fafafa', sub: 'rgba(250,250,250,0.6)', num: '#f2701e', floor: '39, 39, 42' },
+  investigations: { bg: 'linear-gradient(160deg, #f4ece0 0%, #e4d6c1 60%, #d3c2a8 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c', floor: '211, 194, 168' },
+  research: { bg: 'linear-gradient(160deg, #dde3e9 0%, #bfc8d2 60%, #a9b4c0 100%)', ink: '#1f2933', sub: 'rgba(31,41,51,0.6)', num: '#b4470c', floor: '169, 180, 192' },
+  organizations: { bg: 'linear-gradient(160deg, #e6e9de 0%, #cbd1bd 60%, #b6bea4 100%)', ink: '#26291f', sub: 'rgba(38,41,31,0.6)', num: '#b4470c', floor: '182, 190, 164' },
+  education: { bg: 'linear-gradient(160deg, #fdfbf6 0%, #efe9dc 60%, #e2dac8 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c', floor: '226, 218, 200' },
+  toolkit: { bg: 'linear-gradient(160deg, #eeeef0 0%, #d4d4d8 60%, #bdbdc3 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c', floor: '189, 189, 195' },
+  contact: { bg: 'linear-gradient(160deg, #3b4a63 0%, #22304a 55%, #141d31 100%)', ink: '#f8fafc', sub: 'rgba(248,250,252,0.6)', num: '#f2701e', floor: '20, 29, 49' },
 }
 
 /** Line icons drawn for this site, one per card. */
@@ -43,39 +45,48 @@ interface CoverProps {
   index: number
   /** Only changes the type scale. */
   size?: 'lg' | 'sm'
-  /** Mirror image on the floor: no shadow, no gloss, no text. */
-  plain?: boolean
 }
 
 /** Square cover art for a card. */
-export function Cover({ card, index, size = 'lg', plain = false }: CoverProps) {
+export function Cover({ card, index, size = 'lg' }: CoverProps) {
   const look = looks[card.id]
   const lg = size === 'lg'
   return (
     <div
-      className={`${plain ? '' : 'cover '}@container relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-[8px]`}
+      className="cover @container relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-[8px]"
       style={{ background: look.bg, color: look.ink }}
     >
-      {!plain && (
-        <div className={`flex items-start justify-between gap-3 ${lg ? 'p-4' : 'p-3'}`}>
-          <span className={`shrink-0 font-semibold leading-tight tnum ${lg ? 'text-[13px]' : 'text-[11px]'}`} style={{ color: look.num }}>
-            {pad2(index + 1)}
+      <div className={`flex items-start justify-between gap-3 ${lg ? 'p-4' : 'p-3'}`}>
+        <span className={`shrink-0 font-semibold leading-tight tnum ${lg ? 'text-[13px]' : 'text-[11px]'}`} style={{ color: look.num }}>
+          {pad2(index + 1)}
+        </span>
+        {/* The small album-view cover sits next to the same text, so it skips the subtitle. */}
+        {lg && (
+          <span className="min-w-0 text-right text-[11px] leading-tight" style={{ color: look.sub }}>
+            {card.subtitle}
           </span>
-          {/* The small album-view cover sits next to the same text, so it skips the subtitle. */}
-          {lg && (
-            <span className="min-w-0 text-right text-[11px] leading-tight" style={{ color: look.sub }}>
-              {card.subtitle}
-            </span>
-          )}
-        </div>
-      )}
+        )}
+      </div>
       {/* Its own clipped box: iOS Safari stops honoring overflow + rounded corners while a cover moves in 3D, and the icon would spill out. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[8px] [clip-path:inset(0_round_8px)]">
         <CoverIcon id={card.id} className={`absolute opacity-[0.16] ${lg ? '-bottom-4 -right-4 size-[62%]' : '-bottom-3 -right-3 size-[62%]'}`} />
       </span>
-      {!plain && (
-        <p className={`relative text-[10.5cqw] font-bold leading-[0.95] tracking-[-0.04em] ${lg ? 'p-4' : 'p-3'}`}>{card.label}</p>
-      )}
+      <p className={`relative text-[10.5cqw] font-bold leading-[0.95] tracking-[-0.04em] ${lg ? 'p-4' : 'p-3'}`}>{card.label}</p>
     </div>
+  )
+}
+
+/**
+ * The cover's reflection on the floor: one element painting a soft fade of the cover's color.
+ * A single layer can't be reordered mid-swipe the way a mirrored copy plus a fade overlay was on iOS Safari.
+ */
+export function Reflection({ card }: { card: Card }) {
+  const c = looks[card.id].floor
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none mt-[3px] aspect-[2/1] w-full rounded-t-[8px]"
+      style={{ background: `linear-gradient(180deg, rgba(${c}, 0.3) 0%, rgba(${c}, 0.12) 28%, rgba(${c}, 0) 72%)` }}
+    />
   )
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { cards } from '../library'
-import { Cover } from './Cover'
+import { Cover, Reflection } from './Cover'
 import { ProfileHero } from './Sidebar'
 
 interface Props {
@@ -226,13 +226,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                     />
                   </button>
 
-                  {/* Mirror image on the floor, faded into the floor color. */}
-                  <div aria-hidden className="pointer-events-none relative mt-[3px] overflow-hidden rounded-[8px] [clip-path:inset(0_round_8px)]">
-                    <div className="-scale-y-100">
-                      <Cover card={card} index={i} plain />
-                    </div>
-                    <div className="reflection-fade absolute inset-0" />
-                  </div>
+                  <Reflection card={card} />
                 </li>
               )
             })}
