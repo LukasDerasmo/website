@@ -16,7 +16,7 @@ export function TitleBar() {
       </span>
       <span className="absolute right-3 hidden items-center gap-2 lg:flex" aria-hidden>
         <span className="wincontrol light-red" />
-        <span className="wincontrol light-white" />
+        <span className="wincontrol light-mid" />
         <span className="wincontrol light-blue" />
       </span>
     </div>

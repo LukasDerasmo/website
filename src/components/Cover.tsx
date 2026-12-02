@@ -16,7 +16,7 @@ const looks: Record<string, Look> = {
   organizations: { bg: 'linear-gradient(160deg, #e6e9de 0%, #cbd1bd 60%, #b6bea4 100%)', ink: '#26291f', sub: 'rgba(38,41,31,0.6)', num: '#b4470c' },
   education: { bg: 'linear-gradient(160deg, #fdfbf6 0%, #efe9dc 60%, #e2dac8 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c' },
   toolkit: { bg: 'linear-gradient(160deg, #eeeef0 0%, #d4d4d8 60%, #bdbdc3 100%)', ink: '#27272a', sub: 'rgba(39,39,42,0.6)', num: '#b4470c' },
-  contact: { bg: 'linear-gradient(160deg, #f58a3c 0%, #d4581a 55%, #a8410c 100%)', ink: '#ffffff', sub: 'rgba(255,255,255,0.75)', num: '#ffffff' },
+  contact: { bg: 'linear-gradient(160deg, #3b4a63 0%, #22304a 55%, #141d31 100%)', ink: '#f8fafc', sub: 'rgba(248,250,252,0.6)', num: '#f2701e' },
 }
 
 /** Line icons drawn for this site, one per card. */

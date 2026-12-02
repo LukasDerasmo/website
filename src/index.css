@@ -302,35 +302,36 @@
   background: linear-gradient(180deg, rgba(229, 228, 224, 0) 0%, #e5e4e0 85%);
 }
 
-/* Window lights: red, white and blue glass, lit with a glossy highlight and a soft glow. */
+/* Window lights: pale red, seafoam and pale blue glass, with a glossy highlight and a soft glow. */
 @utility light-red {
   background:
-    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0) 32%),
-    radial-gradient(circle at 50% 60%, #ff6b6b 0%, #d62828 45%, #7a0f12 100%);
+    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.95) 0 16%, rgba(255, 255, 255, 0) 36%),
+    radial-gradient(circle at 50% 60%, #ffc4c4 0%, #ec8a8a 50%, #b35a5c 100%);
   box-shadow:
-    0 0 0 1px rgba(90, 10, 12, 0.55),
-    inset 0 -2px 2px rgba(0, 0, 0, 0.3),
-    0 0 6px 1px rgba(230, 50, 50, 0.75),
-    0 0 14px 2px rgba(230, 50, 50, 0.35);
+    0 0 0 1px rgba(120, 50, 52, 0.35),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.15),
+    0 0 5px 1px rgba(240, 140, 140, 0.5),
+    0 0 12px 2px rgba(240, 140, 140, 0.22);
 }
-@utility light-white {
+@utility light-mid {
   background:
-    radial-gradient(circle at 38% 28%, #ffffff 0 16%, rgba(255, 255, 255, 0) 34%),
-    radial-gradient(circle at 50% 60%, #ffffff 0%, #eceef2 45%, #a7abb3 100%);
+    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.95) 0 16%, rgba(255, 255, 255, 0) 36%),
+    radial-gradient(circle at 50% 60%, #c8f0e1 0%, #86cfb5 50%, #4f9580 100%);
   box-shadow:
-    0 0 0 1px rgba(60, 62, 68, 0.45),
-    inset 0 -2px 2px rgba(0, 0, 0, 0.2),
-    0 0 6px 1px rgba(255, 255, 255, 0.95),
-    0 0 14px 2px rgba(235, 240, 255, 0.6);
+    0 0 0 1px rgba(40, 90, 75, 0.35),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.15),
+    0 0 5px 1px rgba(130, 210, 180, 0.5),
+    0 0 12px 2px rgba(130, 210, 180, 0.22);
 }
 @utility light-blue {
   background:
-    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0) 32%),
-    radial-gradient(circle at 50% 60%, #6aa2ff 0%, #1f5bd6 45%, #0b2a6e 100%);
+    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.95) 0 16%, rgba(255, 255, 255, 0) 36%),
+    radial-gradient(circle at 50% 60%, #c6dcff 0%, #8cb2ef 50%, #5577b3 100%);
   box-shadow:
-    0 0 0 1px rgba(10, 30, 80, 0.55),
-    inset 0 -2px 2px rgba(0, 0, 0, 0.3),
-    0 0 6px 1px rgba(50, 110, 240, 0.75),
-    0 0 14px 2px rgba(50, 110, 240, 0.35);
+    0 0 0 1px rgba(45, 65, 110, 0.35),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.15),
+    0 0 5px 1px rgba(140, 180, 240, 0.5),
+    0 0 12px 2px rgba(140, 180, 240, 0.22);
 }
+
 
