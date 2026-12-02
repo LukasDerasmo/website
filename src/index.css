@@ -291,9 +291,9 @@
 @utility reflection-fade {
   background: linear-gradient(
     180deg,
-    rgba(229, 228, 224, 0.58) 0%,
-    rgba(229, 228, 224, 0.88) 20%,
-    #e5e4e0 40%
+    rgba(229, 228, 224, 0.68) 0%,
+    rgba(229, 228, 224, 0.9) 16%,
+    #e5e4e0 34%
   );
 }
 

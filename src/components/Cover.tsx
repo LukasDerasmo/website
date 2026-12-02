@@ -69,7 +69,10 @@ export function Cover({ card, index, size = 'lg', plain = false }: CoverProps) {
           )}
         </div>
       )}
-      <CoverIcon id={card.id} className={`absolute opacity-[0.16] ${lg ? '-bottom-4 -right-4 size-[62%]' : '-bottom-3 -right-3 size-[62%]'}`} />
+      {/* Its own clipped box: iOS Safari stops honoring overflow + rounded corners while a cover moves in 3D, and the icon would spill out. */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[8px] [clip-path:inset(0_round_8px)]">
+        <CoverIcon id={card.id} className={`absolute opacity-[0.16] ${lg ? '-bottom-4 -right-4 size-[62%]' : '-bottom-3 -right-3 size-[62%]'}`} />
+      </span>
       {!plain && (
         <p className={`relative text-[10.5cqw] font-bold leading-[0.95] tracking-[-0.04em] ${lg ? 'p-4' : 'p-3'}`}>{card.label}</p>
       )}

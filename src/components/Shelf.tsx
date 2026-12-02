@@ -227,7 +227,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                   </button>
 
                   {/* Mirror image on the floor, faded into the floor color. */}
-                  <div aria-hidden className="pointer-events-none relative mt-[3px] overflow-hidden rounded-[8px]">
+                  <div aria-hidden className="pointer-events-none relative mt-[3px] overflow-hidden rounded-[8px] [clip-path:inset(0_round_8px)]">
                     <div className="-scale-y-100">
                       <Cover card={card} index={i} plain />
                     </div>
