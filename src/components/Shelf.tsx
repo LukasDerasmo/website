@@ -241,7 +241,6 @@ export function Shelf({ active, onActive, onOpen }: Props) {
         </div>
 
         <div className="mx-auto mt-2 flex max-w-[560px] flex-col items-center px-5 text-center">
-          <p className="letterpress text-[20px] font-bold tracking-[-0.02em] text-zinc-900">{current.label}</p>
           <p className="text-[13px] text-zinc-500">{current.subtitle}</p>
 
           <p

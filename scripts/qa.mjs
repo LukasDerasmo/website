@@ -155,7 +155,7 @@ async function runViewport(browser, vp) {
   coverTouch.forEach((m) => fail(vp.name, m))
 
   // Front label matches the front cover; arrow key moves both.
-  const label = () => page.$eval('section[aria-label="Sections"] p.letterpress', (p) => p.textContent.trim())
+  const label = () => page.$eval('section[aria-label="Sections"] button.key-dark', (b) => b.textContent.trim().replace(/^Open /, ''))
   if ((await label()) !== 'Upcoming') fail(vp.name, `front label is "${await label()}", expected Upcoming`)
   await page.keyboard.press('ArrowRight')
   await sleep(900)

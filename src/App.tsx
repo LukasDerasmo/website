@@ -149,7 +149,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [view, rows, selected, shelfIndex, openCard, goHome, select, toggle, toggleAll])
 
-  const status = card ? `${card.label}  ·  ${card.subtitle}` : `All sections  ·  ${cards.length} cards`
+  const status = card ? `${card.label}  ·  ${card.subtitle}` : `${cards.length} cards`
 
   return (
     <div className="flex h-full justify-center lg:p-6">
