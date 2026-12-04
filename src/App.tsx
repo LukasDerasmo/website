@@ -45,6 +45,8 @@ export default function App() {
     [show],
   )
 
+  const openContact = useCallback(() => openCard('contact'), [openCard])
+
   const goHome = useCallback(() => {
     if (window.location.hash) history.pushState(null, '', window.location.pathname + window.location.search)
     show(null)
@@ -163,7 +165,7 @@ export default function App() {
             canExpand={rows.length > 0}
             onSection={openCard}
             onToggleAll={toggleAll}
-            onContact={() => openCard('contact')}
+            onContact={openContact}
           />
         </div>
 

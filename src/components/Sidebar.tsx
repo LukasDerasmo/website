@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { profile } from '../data'
 import { pad2 } from './primitives'
 import type { NavItem } from './WindowChrome'
@@ -13,19 +14,29 @@ function GroupLabel({ children }: { children: string }) {
   return <p className="letterpress px-4 pb-1 pt-4 text-[11px] font-bold text-zinc-500">{children}</p>
 }
 
-/** Left source list: profile facts, sections, links. Desktop only. */
-export function SourceList({ nav, activeSection, onSection, onHome }: Props) {
+/** The profile as a few readable lines, not a form. */
+function Bio({ size = 'sm' }: { size?: 'sm' | 'md' }) {
+  const main = size === 'md' ? 'text-[15px]' : 'text-[13px]'
+  const sub = size === 'md' ? 'text-[14px]' : 'text-[12.5px]'
+  return (
+    <div className="space-y-3 leading-snug">
+      <p>
+        <span className={`letterpress block font-medium text-zinc-900 ${main}`}>{profile.degree}</span>
+        <span className={`block text-zinc-600 ${sub}`}>{profile.minors}</span>
+      </p>
+      <p className={`text-zinc-700 ${sub} leading-relaxed`}>{profile.about.join(' ')}</p>
+    </div>
+  )
+}
+
+/** Left source list: profile, sections, links. Desktop only. */
+export const SourceList = memo(function SourceList({ nav, activeSection, onSection, onHome }: Props) {
   return (
     <aside className="sourcelist hidden w-[260px] shrink-0 overflow-y-auto pb-4 lg:block">
       <GroupLabel>Profile</GroupLabel>
-      <dl className="space-y-2 px-4">
-        {profile.facts.map((f) => (
-          <div key={f.k}>
-            <dt className="text-[11px] text-zinc-500">{f.k}</dt>
-            <dd className="letterpress text-[13px] leading-snug text-zinc-900">{f.v}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="px-4">
+        <Bio />
+      </div>
 
       <GroupLabel>Sections</GroupLabel>
       <ul className="px-2">
@@ -80,23 +91,18 @@ export function SourceList({ nav, activeSection, onSection, onHome }: Props) {
       </div>
     </aside>
   )
-}
+})
 
-/** Name block at the top of the document pane. Facts and links show here only on small screens. */
-export function ProfileHero() {
+/** Name block at the top of the document pane. The bio shows here only on small screens. */
+export const ProfileHero = memo(function ProfileHero() {
   return (
     <div className="px-5 pb-6 pt-8 lg:px-8 lg:pt-10">
       <h1 className="letterpress text-[44px] font-bold leading-[0.95] tracking-[-0.045em] text-zinc-900 lg:text-[56px]">{profile.name}</h1>
       <p className="mt-4 max-w-[40ch] text-[17px] leading-snug tracking-[-0.01em] text-zinc-700">{profile.summary}</p>
 
-      <dl className="groupbox mt-6 divide-y divide-edge lg:hidden">
-        {profile.facts.map((f) => (
-          <div key={f.k} className="grid grid-cols-[80px_1fr] gap-3 px-4 py-2.5">
-            <dt className="caption pt-[2px]">{f.k}</dt>
-            <dd className="text-[14px] leading-snug text-zinc-900">{f.v}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="groupbox mt-6 px-4 py-4 lg:hidden">
+        <Bio size="md" />
+      </div>
     </div>
   )
-}
+})

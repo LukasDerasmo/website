@@ -23,7 +23,7 @@ const PROFILES = [
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 function startServer() {
-  const proc = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { shell: true, stdio: 'pipe' })
+  const proc = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { shell: true, stdio: 'pipe' })
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('preview server did not start')), 20000)
     proc.stdout.on('data', (d) => {

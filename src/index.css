@@ -324,4 +324,23 @@
     0 0 12px 2px rgba(140, 180, 240, 0.22);
 }
 
+/* ---------- Motion ---------- */
 
+/* An opened row appears at once; only its text fades in, which the GPU handles without re-laying out the page. */
+@layer components {
+  .row-in {
+    animation: row-in 120ms ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row-in {
+      animation: none;
+    }
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}

@@ -28,6 +28,10 @@ const GLIDE_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
 const GLIDE = `transform 460ms ${GLIDE_EASE}, opacity 300ms ease`
 const SHADE_GLIDE = `opacity 460ms ${GLIDE_EASE}`
 
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+let reduceMotion = motionQuery.matches
+motionQuery.addEventListener('change', (e) => (reduceMotion = e.matches))
+
 function place(li: HTMLElement, shade: HTMLElement | null, d: number, w: number, animate: boolean) {
   set(li, 'transition', animate ? GLIDE : 'none')
   if (shade) set(shade, 'transition', animate ? SHADE_GLIDE : 'none')
@@ -68,7 +72,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
   /** Moves every cover to a position, either gliding there or jumping (for drags). */
   const paint = useCallback((p: number, animate: boolean) => {
     posRef.current = p
-    const glide = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const glide = animate && !reduceMotion
     items.current.forEach((li, i) => li && place(li, shades.current[i], i - p, wRef.current, glide))
     const n = clamp(Math.round(p))
     setNearest((prev) => (prev === n ? prev : n))

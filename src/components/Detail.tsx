@@ -92,7 +92,7 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
         <Chevron open={open} />
       </button>
       {open && (
-        <div id={panelId} role="region" aria-label={title} className="px-5 pb-5 md:pl-[60px]">
+        <div id={panelId} role="region" aria-label={title} className="row-in px-5 pb-5 md:pl-[60px]">
           {children}
         </div>
       )}

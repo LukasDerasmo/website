@@ -23,13 +23,13 @@ export const profile = {
   email: 'lukas.derasmo@vanderbilt.edu',
   linkedin: 'https://www.linkedin.com/in/lukas-derasmo',
   linkedinLabel: 'linkedin.com/in/lukas-derasmo',
-  facts: [
-    { k: 'Program', v: 'B.S. National Security, Vanderbilt' },
-    { k: 'Minors', v: 'Data Science, Economics' },
-    { k: 'Upcoming', v: 'CrowdStrike, Intelligence Launch Intern, Summer 2027' },
-    { k: 'Focus', v: 'Threat research, geopolitics, cyber and financial crime' },
-    { k: 'Based', v: 'Nashville, TN / Port Washington, NY' },
-    { k: 'Interests', v: 'Distance running, golf, hip-hop, trading' },
+  /** Bio: the degree as a heading, then plain sentences. */
+  degree: 'National Security at Vanderbilt',
+  minors: 'Minors in Data Science and Economics',
+  about: [
+    'Incoming Intelligence Launch Intern at CrowdStrike for Summer 2027.',
+    'Based in Nashville, TN and Port Washington, NY.',
+    'When I’m not working, I’m running, playing golf, listening to hip-hop or following the markets.',
   ],
 }
 

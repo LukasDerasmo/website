@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { Card } from '../library'
 import { pad2 } from './primitives'
 
@@ -48,7 +49,7 @@ interface CoverProps {
 }
 
 /** Square cover art for a card. */
-export function Cover({ card, index, size = 'lg' }: CoverProps) {
+export const Cover = memo(function Cover({ card, index, size = 'lg' }: CoverProps) {
   const look = looks[card.id]
   const lg = size === 'lg'
   return (
@@ -74,13 +75,13 @@ export function Cover({ card, index, size = 'lg' }: CoverProps) {
       <p className={`relative text-[10.5cqw] font-bold leading-[0.95] tracking-[-0.04em] ${lg ? 'p-4' : 'p-3'}`}>{card.label}</p>
     </div>
   )
-}
+})
 
 /**
  * The cover's reflection on the floor: one element painting a soft fade of the cover's color.
  * A single layer can't be reordered mid-swipe the way a mirrored copy plus a fade overlay was on iOS Safari.
  */
-export function Reflection({ card }: { card: Card }) {
+export const Reflection = memo(function Reflection({ card }: { card: Card }) {
   const c = looks[card.id].floor
   return (
     <div
@@ -89,4 +90,4 @@ export function Reflection({ card }: { card: Card }) {
       style={{ background: `linear-gradient(180deg, rgba(${c}, 0.3) 0%, rgba(${c}, 0.12) 28%, rgba(${c}, 0) 72%)` }}
     />
   )
-}
+})

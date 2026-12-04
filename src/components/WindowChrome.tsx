@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { profile } from '../data'
 import { LogoMark } from './Logo'
 
@@ -7,7 +7,7 @@ export interface NavItem {
   label: string
 }
 
-export function TitleBar() {
+export const TitleBar = memo(function TitleBar() {
   return (
     <div className="relative flex h-8 items-center justify-center px-3">
       <span className="letterpress flex items-center gap-2 text-[13px] font-bold lowercase tracking-[-0.01em] text-zinc-800 [--logo-bg:#f4f4f5]">
@@ -21,7 +21,7 @@ export function TitleBar() {
       </span>
     </div>
   )
-}
+})
 
 interface ToolbarProps {
   nav: NavItem[]
@@ -65,7 +65,7 @@ function EdgeHint({ dir, show, onClick }: { dir: -1 | 1; show: boolean; onClick:
   )
 }
 
-export function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onToggleAll, onContact }: ToolbarProps) {
+export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onToggleAll, onContact }: ToolbarProps) {
   // On narrow screens the section strip scrolls sideways; show which way there is more.
   const strip = useRef<HTMLElement>(null)
   const [more, setMore] = useState({ left: false, right: false })
@@ -140,13 +140,13 @@ export function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onT
       </button>
     </div>
   )
-}
+})
 
-export function StatusStrip({ text }: { text: string }) {
+export const StatusStrip = memo(function StatusStrip({ text }: { text: string }) {
   return (
     <div className="strip flex h-6 shrink-0 items-center justify-between gap-4 px-3 text-[11px] text-zinc-600 tnum" aria-hidden>
       <span className="letterpress truncate">{text}</span>
       <span className="letterpress shrink-0">{profile.domain}</span>
     </div>
   )
-}
+})
