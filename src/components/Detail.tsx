@@ -3,7 +3,7 @@ import { education, honors, memberships, toolkit, type Entry } from '../data'
 import type { Card } from '../library'
 import { ContactRows } from './Contact'
 import { Cover } from './Cover'
-import { Tag, pad2 } from './primitives'
+import { pad2 } from './primitives'
 
 interface Props {
   card: Card
@@ -108,13 +108,6 @@ function Writeup({ entry }: { entry: Entry }) {
           <p key={i}>{p}</p>
         ))}
       </div>
-      {entry.figures.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Key figures">
-          {entry.figures.map((t) => (
-            <Tag key={t.k} tag={t} />
-          ))}
-        </ul>
-      )}
     </div>
   )
 }

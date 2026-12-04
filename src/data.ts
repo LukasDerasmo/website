@@ -1,8 +1,3 @@
-export interface Tag {
-  k: string
-  v: string
-}
-
 export interface Entry {
   id: string
   org: string
@@ -13,8 +8,6 @@ export interface Entry {
   bullets: string[]
   /** Full description, shown in one piece when the entry is opened. */
   writeup: string[]
-  /** A handful of key figures shown under the writeup. */
-  figures: Tag[]
 }
 
 export interface Section {
@@ -59,10 +52,6 @@ export const sections: Section[] = [
         dates: 'Summer 2027',
         bullets: ['Intelligence Launch Intern for Summer 2027'],
         writeup: ['I accepted the offer in November 2026 and start in Summer 2027.'],
-        figures: [
-          { k: 'Accepted', v: 'Nov 2026' },
-          { k: 'Start', v: 'Summer 2027' },
-        ],
       },
       {
         id: 'rocca',
@@ -73,10 +62,6 @@ export const sections: Section[] = [
         bullets: ['Accepted to the ROCCA Lab’s Spring 2027 research cohort'],
         writeup: [
           'Vanderbilt’s Research on Conflict and Collective Action Lab. I was accepted in November 2026 and start with the Spring 2027 cohort.',
-        ],
-        figures: [
-          { k: 'Accepted', v: 'Nov 2026' },
-          { k: 'Cohort', v: 'Spring 2027' },
         ],
       },
     ],
@@ -104,13 +89,6 @@ export const sections: Section[] = [
           'The attacker’s own wallets got targeted too. Address-poisoning bots send dust from vanity addresses that copy the first and last characters of a real counterparty, hoping someone copies the wrong one later. I found more than 120 of these transactions from at least 37 lookalike addresses and listed them separately so nobody mistakes them for attacker wallets.',
           'I wrote it up in 21 pages so someone without a crypto background can follow it. My trace goes as far as the Tornado Cash deposits. The report ends with the leads that go further. A hub wallet funded both laundering wallets, paid for an Ankr RPC account, and used two cross-chain bridges to send funds to its own addresses on Gnosis Chain and Mantle. Each of those is a company with records of who used it.',
         ],
-        figures: [
-          { k: 'Loss', v: '$2.7M' },
-          { k: 'ETH traced', v: '~1,211' },
-          { k: 'Tornado Cash deposits', v: '57' },
-          { k: 'Lookalike addresses', v: '37+' },
-          { k: 'Report', v: '21 pages' },
-        ],
       },
       {
         id: 'fraud',
@@ -126,12 +104,6 @@ export const sections: Section[] = [
           '284,807 card transactions. The features were already PCA-transformed, so none of them had readable names. I used SQL and Power BI to find which ones actually separated fraud from normal activity. Two did.',
           'I set detection thresholds on those two indicators and built a monitoring framework around them. It flags about 250 transactions as likely fraud.',
         ],
-        figures: [
-          { k: 'Transactions', v: '284,807' },
-          { k: 'Indicators', v: '2' },
-          { k: 'Flagged', v: '~250' },
-          { k: 'Tools', v: 'SQL, Power BI' },
-        ],
       },
     ],
   },
@@ -139,27 +111,6 @@ export const sections: Section[] = [
     id: 'research',
     label: 'Research',
     entries: [
-      {
-        id: 'drones',
-        org: 'Chinese Drone Supply Chains',
-        role: 'Research and Engineering Team, Vanderbilt National Defense Society',
-        place: 'Nashville, TN',
-        dates: 'Oct 2026 to Present',
-        bullets: [
-          'Map Chinese drone components and supply chains via OSINT on foreign-language product listings and vendor sites',
-          'Identify the companies and individuals behind key components to support future reverse-engineering efforts',
-        ],
-        writeup: [
-          'I map the parts inside Chinese-made drones and where they come from, mostly by reading product listings and vendor sites in the original language.',
-          'The goal is names. I trace key components back to the companies and people who make them, so the team has something to work from when it starts reverse-engineering.',
-          'It keeps raising the same policy question. How much do export controls, sourcing rules, and procurement limit what the United States can build?',
-        ],
-        figures: [
-          { k: 'Method', v: 'OSINT' },
-          { k: 'Sources', v: 'Foreign-language listings' },
-          { k: 'Output', v: 'Companies, individuals' },
-        ],
-      },
       {
         id: 'china',
         org: 'Institutional Resilience and Democratic Collapse in China’s Contested Territories',
@@ -177,12 +128,6 @@ export const sections: Section[] = [
           'The 17-page final paper argues that democracies survive this kind of pressure on institutional depth. Hong Kong had mass protest and international sympathy. Taiwan had courts, elections, and civil society that could turn public fear into votes and policy.',
           'The framework has three parts. Legal institutions independent enough to keep security law out of normal politics. Civil society that outlasts street protest. Information defenses that don’t copy authoritarian censorship. I presented it to more than 80 people at Binghamton’s Research Days.',
         ],
-        figures: [
-          { k: 'Sources', v: '30+' },
-          { k: 'Analysis', v: '~65 pages' },
-          { k: 'Final paper', v: '17 pages' },
-          { k: 'Audience', v: '80+' },
-        ],
       },
     ],
   },
@@ -199,9 +144,7 @@ export const sections: Section[] = [
         bullets: ['Build partnerships with defense and national security industry leaders; run speaker events and programs'],
         writeup: [
           'As Director of External Relations, I build relationships with defense and national security leaders. I run our speaker events from first outreach through scheduling, logistics, and communications.',
-          'I also sit on the society’s research and engineering team. That work is under Research.',
         ],
-        figures: [{ k: 'Role', v: 'Director of External Relations' }],
       },
       {
         id: 'vb',
@@ -216,10 +159,6 @@ export const sections: Section[] = [
         writeup: [
           'Three months on how blockchains work at the protocol level. Mechanics, smart contracts, decentralized protocols, and the systems built on them. Each cohort member produces technical research reports applying it.',
           'I also present market analyses that feed the club’s decisions on its $150K crypto fund.',
-        ],
-        figures: [
-          { k: 'Cohort', v: '3 months' },
-          { k: 'Fund', v: '$150K' },
         ],
       },
     ],
