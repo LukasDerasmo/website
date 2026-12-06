@@ -303,7 +303,8 @@
   .m-timeline { transform: translate(10cqw, 50cqw); animation: m-timeline 12s ease-in-out infinite; }
   .m-shuttle { transform: translate(35cqw, 50cqw); animation: m-shuttle 4s ease-in-out infinite alternate; }
   .m-send { transform: translate(18.33cqw, 31.67cqw); animation: m-send 9s ease-in-out infinite; }
-  .m-fill { opacity: 0; animation: 3.5s ease-out infinite; }
+  /* Longhands, not the shorthand: a shorthand with no name minifies to "animation: none". */
+  .m-fill { opacity: 0; animation-duration: 3.5s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
   /* The current semester's first course is already done, so it shows filled at rest. */
   .m-fill-0 { opacity: 1; animation-name: m-fill-0; }
   .m-fill-1 { animation-name: m-fill-1; }
