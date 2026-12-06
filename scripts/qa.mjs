@@ -25,7 +25,7 @@ const VIEWPORTS = [
   { name: 'phone-320', width: 320, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ]
 
-const CARDS = ['investigations', 'research', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
+const CARDS = ['projects', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
 const title = (id) => id[0].toUpperCase() + id.slice(1)
 const FIRST = title(CARDS[0])
 const SECOND = title(CARDS[1])
@@ -141,13 +141,13 @@ async function runViewport(browser, vp) {
   await sleep(300)
   await shot('shelf')
   const covers = await page.$$eval('section[aria-label="Sections"] li > button', (b) => b.length)
-  if (covers !== 7) fail(vp.name, `shelf shows ${covers} covers, expected 7`)
+  if (covers !== CARDS.length) fail(vp.name, `shelf shows ${covers} panels, expected ${CARDS.length}`)
   for (const msg of await horizontalOverflow(page)) fail(vp.name, `shelf: ${msg}`)
   for (const msg of await overlappingText(page, 'aside')) fail(vp.name, `sidebar text overlap: ${msg}`)
   for (const msg of await overlappingText(page, 'header, .chrome')) fail(vp.name, `toolbar text overlap: ${msg}`)
 
   // Front label matches the front cover; arrow key moves both.
-  const label = () => page.$eval('section[aria-label="Sections"] button.key-dark', (b) => b.textContent.trim().replace(/^Open /, ''))
+  const label = () => page.$eval('section[aria-label="Sections"] button:not(li button)', (b) => b.textContent.trim().replace(/^Open /, ''))
   if ((await label()) !== FIRST) fail(vp.name, `front label is "${await label()}", expected ${FIRST}`)
   await page.keyboard.press('ArrowRight')
   await sleep(900)
@@ -179,13 +179,18 @@ async function runViewport(browser, vp) {
     if (v.hash !== `#${CARDS[1]}`) fail(vp.name, `clicking the front cover opened ${v.hash || 'nothing'}, expected #${CARDS[1]}`)
   } else fail(vp.name, `no "Show ${SECOND}" cover button`)
 
-  // Side covers hide their labels (they only ever showed cut off); the front one shows it.
+  // Only the front panel's drawing moves; the rest hold still.
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
   await sleep(400)
-  const labels = await page.evaluate(() =>
-    [...document.querySelectorAll('section[aria-label="Sections"] li .cover > p')].map((p) => getComputedStyle(p).opacity),
-  )
-  if (labels.filter((o) => o === '1').length !== 1) fail(vp.name, `expected exactly one visible cover label, got ${labels.join(',')}`)
+  const live = await page.$$eval('section[aria-label="Sections"] li .panel', (els) => els.filter((e) => !e.hasAttribute('data-still')).length)
+  if (live !== 1) fail(vp.name, `expected exactly one animating panel, got ${live}`)
+
+  // Old links to the merged sections land on Projects.
+  await page.goto(BASE + '/#investigations', { waitUntil: 'networkidle0' })
+  await sleep(300)
+  if ((await currentView(page)).hash !== '#projects') fail(vp.name, `#investigations did not redirect to #projects`)
+  await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
+  await sleep(300)
 
   // ---- Every card: open via keyboard, check heading, rows, overflow, overlap ----
   for (const [i, id] of CARDS.entries()) {
@@ -256,7 +261,7 @@ async function runViewport(browser, vp) {
   // Deep link straight to a card.
   await page.goto(BASE + '/#research', { waitUntil: 'networkidle0' })
   await sleep(200)
-  if (!(await currentView(page)).h1.includes('Research')) fail(vp.name, 'deep link /#research did not open Research')
+  { const v = await currentView(page); if (!v.h1.includes('Projects') || v.hash !== '#projects') fail(vp.name, 'old link /#research did not land on Projects') }
 
   // ---- Section menu: the toolbar strip on narrow screens, the sidebar on desktop ----
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })

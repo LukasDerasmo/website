@@ -8,9 +8,14 @@ import { StatusStrip, TitleBar, Toolbar } from './components/WindowChrome'
 const nav = cards.map((c) => ({ id: c.id, label: c.label }))
 const cardIndex = new Map(cards.map((c, i) => [c.id, i]))
 
+/** Old section links that now live inside another card. */
+const movedTo: Record<string, string> = { investigations: 'projects', research: 'projects' }
+
 /** The open card lives in the URL hash, so browser back and shared links work. */
 function viewFromHash(): string | null {
-  const id = decodeURIComponent(window.location.hash.slice(1))
+  const raw = decodeURIComponent(window.location.hash.slice(1))
+  const id = movedTo[raw] ?? raw
+  if (id !== raw) history.replaceState(null, '', `#${id}`)
   return cardById.has(id) ? id : null
 }
 
@@ -20,7 +25,11 @@ function isTypingTarget(el: EventTarget | null) {
 
 export default function App() {
   const [view, setView] = useState<string | null>(viewFromHash)
-  const [open, setOpen] = useState<Set<string>>(() => new Set())
+  const [open, setOpen] = useState<Set<string>>(() => {
+    const v = viewFromHash()
+    const ids = v ? expandableIds(cardById.get(v)!) : []
+    return new Set(ids.length === 1 ? ids : [])
+  })
   const [selected, setSelected] = useState(-1)
   /** Which cover sits in front on the shelf; kept while a card is open so Back returns to it. */
   const [shelfIndex, setShelfIndex] = useState(() => cardIndex.get(viewFromHash() ?? '') ?? 0)
@@ -32,7 +41,12 @@ export default function App() {
 
   const show = useCallback((id: string | null) => {
     setView(id)
-    if (id) setShelfIndex(cardIndex.get(id)!)
+    if (id) {
+      setShelfIndex(cardIndex.get(id)!)
+      // A card with a single row opens straight to it; a list of one is just an extra click.
+      const ids = expandableIds(cardById.get(id)!)
+      if (ids.length === 1) setOpen((prev) => (prev.has(ids[0]) ? prev : new Set(prev).add(ids[0])))
+    }
     setSelected(-1)
     pane.current?.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
@@ -85,7 +99,7 @@ export default function App() {
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return
 
-      // 1-7 open the matching card.
+      // Number keys open the matching card.
       const slot = Number(e.key)
       if (Number.isInteger(slot) && slot >= 1 && slot <= cards.length) {
         e.preventDefault()

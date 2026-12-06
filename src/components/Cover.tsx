@@ -1,90 +1,230 @@
-import { memo } from 'react'
+import { memo, type CSSProperties, type ReactNode } from 'react'
 import type { Card } from '../library'
 import { pad2 } from './primitives'
 
 interface Look {
   bg: string
   ink: string
+  /** The number, as text. */
   num: string
-  /** Color the cover casts on the floor, as r, g, b. */
-  floor: string
+  /** The moving mark and ringed node in the drawing. */
+  accent: string
+  /** Hairlines in the drawing. */
+  line: string
 }
 
-/** One plate color per card, so the shelf reads like a row of records. */
-const looks: Record<string, Look> = {
-  upcoming: { bg: 'linear-gradient(160deg, #52525b 0%, #27272a 55%, #18181b 100%)', ink: '#fafafa', num: '#f2701e', floor: '39, 39, 42' },
-  investigations: { bg: 'linear-gradient(160deg, #f4ece0 0%, #e4d6c1 60%, #d3c2a8 100%)', ink: '#27272a', num: '#b4470c', floor: '211, 194, 168' },
-  research: { bg: 'linear-gradient(160deg, #dde3e9 0%, #bfc8d2 60%, #a9b4c0 100%)', ink: '#1f2933', num: '#b4470c', floor: '169, 180, 192' },
-  organizations: { bg: 'linear-gradient(160deg, #e6e9de 0%, #cbd1bd 60%, #b6bea4 100%)', ink: '#26291f', num: '#b4470c', floor: '182, 190, 164' },
-  education: { bg: 'linear-gradient(160deg, #fdfbf6 0%, #efe9dc 60%, #e2dac8 100%)', ink: '#27272a', num: '#b4470c', floor: '226, 218, 200' },
-  toolkit: { bg: 'linear-gradient(160deg, #eeeef0 0%, #d4d4d8 60%, #bdbdc3 100%)', ink: '#27272a', num: '#b4470c', floor: '189, 189, 195' },
-  contact: { bg: 'linear-gradient(160deg, #3b4a63 0%, #22304a 55%, #141d31 100%)', ink: '#f8fafc', num: '#f2701e', floor: '20, 29, 49' },
-}
+/** Three flat neutrals and one lime, deepened on light panels so the number stays readable. */
+const ink: Look = { bg: '#1c1b19', ink: '#f6f4f0', num: '#a3e635', accent: '#a3e635', line: 'rgba(246, 244, 240, 0.42)' }
+const paper: Look = { bg: '#f6f4f0', ink: '#1c1b19', num: '#4d7c0f', accent: '#5b9a0c', line: 'rgba(28, 27, 25, 0.38)' }
+const stone: Look = { bg: '#cfcac1', ink: '#1c1b19', num: '#3f6212', accent: '#4d7c0f', line: 'rgba(28, 27, 25, 0.42)' }
+const looks: Record<string, Look> = { projects: ink, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
 
-/** Line icons drawn for this site, one per card. */
-const icons: Record<string, string> = {
-  upcoming: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8.5 3v4M15.5 3v4M8 14h3',
-  investigations: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.2 15.2 20.5 20.5M8 10.5h5M10.5 8v5',
-  research: 'M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4M9 12h6M9 16h6',
-  organizations: 'M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c.8-2.6 2.9-4 5.5-4s4.7 1.4 5.5 4M12.5 15.4c.9-.3 1.9-.4 3-.4 2.6 0 4.7 1.4 5.5 4',
-  education: 'M3 9l9-5 9 5M5 9.5V18M9.7 9.5V18M14.3 9.5V18M19 9.5V18M3 20h18',
-  toolkit: 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4',
-  contact: 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3.5 7.5 12 13l8.5-5.5',
-}
-
-export function CoverIcon({ id, className = '' }: { id: string; className?: string }) {
+/** The still part of a drawing: a full-size SVG on a shared 300 x 300 grid. */
+function Layer({ className = '', style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d={icons[id]} />
+    <svg viewBox="0 0 300 300" aria-hidden className={`m-layer ${className}`} style={style} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+      {children}
     </svg>
   )
+}
+
+/**
+ * A moving part: a small SVG centered on grid point (x, y), sized in units of the drawing box (one grid unit is 1/3 cqw).
+ * It gets its own small GPU layer and moves by transform or opacity only, so nothing repaints.
+ */
+function Mark({ x = 0, y = 0, size, className, children }: { x?: number; y?: number; size: number; className: string; children: ReactNode }) {
+  const u = (n: number) => `${(n / 3).toFixed(3)}cqw`
+  return (
+    <svg
+      viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}
+      aria-hidden
+      className={`m-mark ${className}`}
+      style={{ left: u(x - size / 2), top: u(y - size / 2), width: u(size), height: u(size) }}
+    >
+      {children}
+    </svg>
+  )
+}
+
+/** A lime dot whose keyframes move it around the grid. */
+const Dot = ({ className }: { className: string }) => (
+  <Mark size={12} className={className}>
+    <circle r="6" fill="var(--m-accent)" />
+  </Mark>
+)
+
+type Pt = [number, number]
+
+/** Hairline edges ("a-b") and small round nodes: the one drawing style every panel shares. */
+function Graph({ nodes, edges, ring = [] }: { nodes: Record<string, Pt>; edges: string[]; ring?: string[] }) {
+  return (
+    <Layer className="text-[var(--m-line)]">
+      {edges.map((e) => e.split('-')).map(([p, q]) => (
+        <line key={p + q} x1={nodes[p][0]} y1={nodes[p][1]} x2={nodes[q][0]} y2={nodes[q][1]} />
+      ))}
+      {Object.entries(nodes).map(([k, [x, y]]) => (
+        <circle key={k} cx={x} cy={y} r={ring.includes(k) ? 9 : 5} fill="var(--m-bg)" stroke={ring.includes(k) ? 'var(--m-accent)' : 'currentColor'} />
+      ))}
+    </Layer>
+  )
+}
+
+/** Projects: money hopping wallet to wallet through a small transaction graph. */
+function Trace() {
+  const nodes: Record<string, Pt> = {
+    a: [40, 160], b: [95, 95], c: [150, 140], d: [205, 80], e: [260, 130], f: [95, 215], g: [165, 225], h: [225, 195],
+  }
+  return (
+    <>
+      <Graph nodes={nodes} edges={['a-b', 'a-f', 'b-c', 'b-d', 'c-d', 'c-g', 'f-g', 'g-h', 'd-e', 'h-e']} ring={['e']} />
+      <Dot className="m-trace" />
+    </>
+  )
+}
+
+/** Upcoming: "now" walking along a timeline toward three marked dates. */
+function Timeline() {
+  return (
+    <>
+      <Layer className="text-[var(--m-line)]">
+        <line x1="30" y1="150" x2="270" y2="150" />
+        {Array.from({ length: 13 }, (_, i) => 30 + i * 20).map((x) => (
+          <line key={x} x1={x} y1="145" x2={x} y2="155" />
+        ))}
+        {[110, 170, 230].map((x) => (
+          <circle key={x} cx={x} cy="150" r="9" fill="var(--m-bg)" />
+        ))}
+      </Layer>
+      <Dot className="m-timeline" />
+    </>
+  )
+}
+
+/** Organizations: two groups, each a hub with its members, and something passing between them. */
+function Groups() {
+  const nodes: Record<string, Pt> = {
+    h1: [105, 150], h2: [200, 150],
+    a1: [55, 95], a2: [40, 170], a3: [85, 225], a4: [125, 80],
+    b1: [245, 85], b2: [262, 165], b3: [220, 225], b4: [170, 230],
+  }
+  return (
+    <>
+      <Graph nodes={nodes} edges={['h1-h2', 'h1-a1', 'h1-a2', 'h1-a3', 'h1-a4', 'h2-b1', 'h2-b2', 'h2-b3', 'h2-b4']} />
+      <Dot className="m-shuttle" />
+    </>
+  )
+}
+
+/** Education: eight semesters of four courses. Two are done; the current one fills in course by course. */
+function Semesters() {
+  const x = (c: number) => 36 + c * 30
+  const y = (r: number) => 96 + r * 30
+  const cells = Array.from({ length: 32 }, (_, i) => [i % 8, Math.floor(i / 8)] as const)
+  return (
+    <>
+      <Layer className="text-[var(--m-line)]">
+        {cells.map(([c, r]) => (
+          <rect key={`${c}-${r}`} x={x(c)} y={y(r)} width="18" height="18" rx="2" fill={c < 2 ? 'currentColor' : 'none'} stroke={c < 2 ? 'none' : 'currentColor'} />
+        ))}
+      </Layer>
+      {[0, 1, 2, 3].map((r) => (
+        <Mark key={r} x={x(2) + 9} y={y(r) + 9} size={18} className={`m-fill m-fill-${r}`}>
+          <rect x="-9" y="-9" width="18" height="18" rx="2" fill="var(--m-accent)" />
+        </Mark>
+      ))}
+    </>
+  )
+}
+
+/** Toolkit: five faders, one per skill group; two of them drift. */
+function Faders() {
+  const rows = [70, 110, 150, 190, 230]
+  return (
+    <>
+      <Layer className="text-[var(--m-line)]">
+        {rows.map((y) => (
+          <line key={y} x1="40" y1={y} x2="260" y2={y} />
+        ))}
+      </Layer>
+      {rows.map((y, i) => (
+        <Mark key={y} y={y} size={16} className={`m-fader m-fader-${i} text-[var(--m-line)]`}>
+          <circle r="7" fill={i === 2 ? 'var(--m-accent)' : 'var(--m-bg)'} stroke={i === 2 ? 'none' : 'currentColor'} strokeWidth="1.25" />
+        </Mark>
+      ))}
+    </>
+  )
+}
+
+/** Contact: messages arriving from different places, one at a time, at the same inbox. */
+function Message() {
+  return (
+    <>
+      <Graph nodes={{ c: [55, 95], a: [45, 190], d: [110, 250], b: [235, 140] }} edges={['c-b', 'a-b', 'd-b']} ring={['b']} />
+      <Dot className="m-send" />
+    </>
+  )
+}
+
+const drawings: Record<string, () => ReactNode> = {
+  projects: Trace,
+  upcoming: Timeline,
+  organizations: Groups,
+  education: Semesters,
+  toolkit: Faders,
+  contact: Message,
 }
 
 interface CoverProps {
   card: Card
   index: number
-  /** sm is the album-view cover beside the big title, so it shows no label. */
-  size?: 'lg' | 'sm'
-  /** A side cover on the shelf: its label would only show cut off, so it fades out. */
-  side?: boolean
+  /** wide (landscape) and tall (portrait) are home-screen panels; sm is the small cover beside a section's title. */
+  shape?: 'tall' | 'wide' | 'sm'
+  /** A panel turned to the side: its drawing holds still and its title, which would only show cut off, fades out. */
+  still?: boolean
 }
 
-/** Square cover art for a card. */
-export const Cover = memo(function Cover({ card, index, size = 'lg', side = false }: CoverProps) {
+/** A flat album panel for one card: number, a small moving drawing and the title, each in its own zone. */
+export const Cover = memo(function Cover({ card, index, shape = 'tall', still = false }: CoverProps) {
   const look = looks[card.id]
-  const lg = size === 'lg'
+  const Drawing = drawings[card.id]
+  const sm = shape === 'sm'
+  const wide = shape === 'wide'
   return (
     <div
-      className="cover @container relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-[8px]"
-      style={{ background: look.bg, color: look.ink }}
+      data-still={still || sm || undefined}
+      className={`panel relative w-full [container-type:size] ${sm ? 'aspect-square rounded-[8px]' : 'h-full rounded-[16px]'}`}
+      style={
+        {
+          background: look.bg,
+          color: look.ink,
+          '--m-bg': look.bg,
+          '--m-accent': look.accent,
+          '--m-line': look.line,
+        } as CSSProperties
+      }
     >
-      <div className={`flex items-start justify-between gap-3 ${lg ? 'p-4' : 'p-3'}`}>
-        <span className={`shrink-0 font-semibold leading-tight tnum ${lg ? 'text-[13px]' : 'text-[11px]'}`} style={{ color: look.num }}>
-          {pad2(index + 1)}
-        </span>
+      <div
+        className={`motif absolute aspect-square ${
+          sm ? 'inset-[8%]' : wide ? 'right-[3cqw] top-[3cqw] w-[min(100cqh-18cqw,66cqw)]' : 'left-1/2 top-[10cqw] w-[min(100cqh-30cqw,84cqw)] -translate-x-1/2'
+        }`}
+      >
+        <Drawing />
       </div>
-      {/* Its own clipped box: iOS Safari stops honoring overflow + rounded corners while a cover moves in 3D, and the icon would spill out. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[8px] [clip-path:inset(0_round_8px)]">
-        <CoverIcon id={card.id} className={`absolute opacity-[0.16] ${lg ? '-right-3 -top-3 size-[50%]' : '-right-2 -top-2 size-[50%]'}`} />
-      </span>
-      {lg && (
-        <p className={`relative p-4 text-[10.5cqw] font-bold leading-[0.95] tracking-[-0.015em] transition-opacity duration-200 ${side ? 'opacity-0' : ''}`}>{card.label}</p>
+
+      {!sm && (
+        <>
+          <span className="absolute left-[5cqw] top-[5cqw] text-[max(12px,3cqw)] font-semibold leading-none tnum" style={{ color: look.num }}>
+            {pad2(index + 1)}
+          </span>
+          <p
+            className={`absolute bottom-[5cqw] left-[5cqw] font-bold leading-[0.95] tracking-[-0.01em] transition-opacity duration-200 ${
+              `right-[5cqw] ${wide ? 'text-[9cqw]' : 'text-[12cqw]'}`
+            } ${still ? 'opacity-0' : ''}`}
+          >
+            {card.label}
+          </p>
+        </>
       )}
     </div>
-  )
-})
-
-/**
- * The cover's reflection on the floor: one element painting a soft fade of the cover's color.
- * A single layer can't be reordered mid-swipe the way a mirrored copy plus a fade overlay was on iOS Safari.
- */
-export const Reflection = memo(function Reflection({ card }: { card: Card }) {
-  const c = looks[card.id].floor
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none mt-[3px] aspect-[2/1] w-full rounded-t-[8px]"
-      style={{ background: `linear-gradient(180deg, rgba(${c}, 0.3) 0%, rgba(${c}, 0.12) 28%, rgba(${c}, 0) 72%)` }}
-    />
   )
 })

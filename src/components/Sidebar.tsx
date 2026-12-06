@@ -85,10 +85,15 @@ export const ProfileHero = memo(function ProfileHero() {
     <div className="px-5 pb-6 pt-8 lg:px-8 lg:pt-10">
       <h1 className="text-[44px] font-bold leading-[0.95] tracking-[-0.02em] text-zinc-900 lg:text-[56px]">{profile.name}</h1>
       <p className="mt-4 max-w-[40ch] text-[17px] leading-snug text-zinc-700">{profile.summary}</p>
+    </div>
+  )
+})
 
-      <div className="groupbox mt-6 px-4 py-4 lg:hidden">
-        <Bio size="md" />
-      </div>
+/** Where there's no sidebar, the bio sits under the carousel, so the panels come right after the name. */
+export const PhoneBio = memo(function PhoneBio() {
+  return (
+    <div className="groupbox mx-5 mb-8 px-4 py-4 lg:hidden">
+      <Bio size="md" />
     </div>
   )
 })

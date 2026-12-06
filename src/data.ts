@@ -36,15 +36,14 @@ export const profile = {
 
 /**
  * Sections that open to a list of entries, in the order a recruiter should see them.
- * Investigations: tracing work on real incidents.
- * Research: written analysis and data work.
+ * Projects: investigations, research and data work, newest and strongest first.
  * Upcoming: roles already lined up.
  * Organizations: roles in clubs and societies (memberships are listed below).
  */
 export const sections: Section[] = [
   {
-    id: 'investigations',
-    label: 'Investigations',
+    id: 'projects',
+    label: 'Projects',
     entries: [
       {
         id: 'solv',
@@ -66,12 +65,6 @@ export const sections: Section[] = [
           'I wrote it up in 21 pages so someone without a crypto background can follow it. My trace goes as far as the Tornado Cash deposits. The report ends with the leads that go further. A hub wallet funded both laundering wallets, paid for an Ankr RPC account, and used two cross-chain bridges to send funds to its own addresses on Gnosis Chain and Mantle. That is where an off-chain investigation would pick it up.',
         ],
       },
-    ],
-  },
-  {
-    id: 'research',
-    label: 'Research',
-    entries: [
       {
         id: 'china',
         org: 'Institutional Resilience and Democratic Collapse in China’s Contested Territories',

@@ -2,7 +2,7 @@ import { education, sections, type Section } from './data'
 
 export type CardKind = 'entries' | 'education' | 'toolkit' | 'contact'
 
-/** One album card on the shelf. Each card opens to its own track list. */
+/** One album panel on the home carousel. Each opens to its own list. */
 export interface Card {
   id: string
   label: string

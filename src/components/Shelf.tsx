@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { cards } from '../library'
-import { Cover, Reflection } from './Cover'
-import { ProfileHero } from './Sidebar'
+import { Cover } from './Cover'
+import { PhoneBio, ProfileHero } from './Sidebar'
 
 interface Props {
   active: number
@@ -14,16 +14,11 @@ const clamp = (i: number) => Math.max(0, Math.min(last, i))
 /** Lets a drag pull a little past either end before snapping back. */
 const soft = (p: number) => Math.max(-0.35, Math.min(last + 0.35, p))
 
-/**
- * Places one cover by its (fractional) distance from the front, writing straight to the element.
- * Each cover carries its own perspective, so stacking follows z-index and clicks land on what you see.
- * Only transform, z-index and opacity change, so the GPU moves pre-drawn covers instead of repainting them.
- */
-function set(el: HTMLElement, prop: 'zIndex' | 'opacity' | 'pointerEvents' | 'transition', value: string) {
+function set(el: HTMLElement, prop: 'zIndex' | 'opacity' | 'pointerEvents' | 'transition' | 'display', value: string) {
   if (el.style[prop] !== value) el.style[prop] = value
 }
 
-/** Compositor-run glide: once a cover is given its destination, the GPU animates it, so a busy CPU can't stutter it. */
+/** Compositor-run glide: once a panel is given its destination, the GPU animates it, so a busy CPU can't stutter it. */
 const GLIDE_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
 const GLIDE = `transform 460ms ${GLIDE_EASE}, opacity 300ms ease`
 const SHADE_GLIDE = `opacity 460ms ${GLIDE_EASE}`
@@ -32,28 +27,42 @@ const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 let reduceMotion = motionQuery.matches
 motionQuery.addEventListener('change', (e) => (reduceMotion = e.matches))
 
+/** How far a drag or trackpad swipe moves to turn one panel. */
+const pitch = (w: number) => w * 0.55
+
+/**
+ * Places one panel by its (fractional) distance from the front, writing straight to the element.
+ * Each panel carries its own perspective, so stacking follows z-index and clicks land on what you see.
+ * Only transform, z-index and opacity change, so the GPU moves pre-drawn panels instead of repainting them.
+ */
 function place(li: HTMLElement, shade: HTMLElement | null, d: number, w: number, animate: boolean) {
   set(li, 'transition', animate ? GLIDE : 'none')
   if (shade) set(shade, 'transition', animate ? SHADE_GLIDE : 'none')
   const ad = Math.abs(d)
   const side = Math.sign(d)
   const t = Math.min(ad, 1)
-  const x = side * (t * w * 0.62 + Math.max(ad - 1, 0) * w * 0.3)
+  const x = side * (t * w * 0.58 + Math.max(ad - 1, 0) * w * 0.24)
   const z = -w * 0.55 * t
-  const r = -side * 62 * t
-  li.style.transform = `translateX(${x - w / 2}px) perspective(1100px) translateZ(${z}px) rotateY(${r}deg)`
+  const r = -side * 70 * t
+  // Perspective grows with the panel so big panels turn as gently as small ones.
+  li.style.transform = `translateX(${x - w / 2}px) perspective(${Math.round(w * 3.6)}px) translateZ(${z}px) rotateY(${r}deg)`
   // Only touch the rest when it actually changes; rewriting the same value still costs a style pass.
   set(li, 'zIndex', String(100 - Math.round(ad * 10)))
   set(li, 'opacity', ad > 4.2 ? '0' : '1')
   set(li, 'pointerEvents', ad > 3.5 ? 'none' : '')
-  // Side covers dim with a dark overlay rather than a filter, which would force a repaint every frame.
-  if (shade) set(shade, 'opacity', (0.12 * t).toFixed(3))
+  // Side panels dim with a flat dark overlay rather than a filter, which would force a repaint every frame.
+  if (shade) {
+    set(shade, 'opacity', (0.14 * t).toFixed(3))
+    set(shade, 'display', ad > 3 ? 'none' : '')
+  }
 }
 
-/** Home view: name block, then every section as a cover in a 3D carousel with a reflective floor. */
+/** Home view: name block, then every section as an album panel in a 3D carousel. */
 export function Shelf({ active, onActive, onOpen }: Props) {
   const stage = useRef<HTMLDivElement>(null)
-  const [w, setW] = useState(240)
+  const hero = useRef<HTMLDivElement>(null)
+  /** Panel width, and whether panels are landscape (wide screens) or portrait (phones). */
+  const [{ w, h, wide }, setSize] = useState({ w: 300, h: 375, wide: false })
 
   // Scroll position; whole numbers are resting positions.
   // Glides (keys, clicks, wheel notches, snapping) hand each cover its destination once and let the GPU animate it.
@@ -97,12 +106,29 @@ export function Shelf({ active, onActive, onOpen }: Props) {
     if (posRef.current !== active) paint(active, true)
   }, [active, paint])
 
-  // Cover size follows the pane width.
+  // Panels fill the space left under the name: as wide as the pane allows, as tall as the window allows.
   useEffect(() => {
     const el = stage.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.round(Math.min(300, Math.max(150, e.contentRect.width * 0.36)))))
+    const pane = el?.closest('main')
+    if (!el || !pane) return
+    const measure = () => {
+      const paneW = el.clientWidth
+      const isWide = paneW >= 700
+      // Room under the name block, less the stage padding and the hint and button below.
+      // Phones scroll past the bio to reach the panels, so there the room is most of the screen instead.
+      const under = pane.clientHeight - (hero.current?.offsetHeight ?? 0) - 112
+      const room = isWide ? under : Math.max(under, pane.clientHeight * 0.62)
+      // Height to width: panels on wide screens run from 0.66 to 1.05, portrait ones from 1.15 to 1.3, whichever fills the room.
+      const [lo, hi] = isWide ? [0.66, 1.05] : [1.15, 1.3]
+      let nw = Math.min(paneW * (isWide ? 0.6 : 0.72), isWide ? 860 : 420)
+      nw = Math.min(nw, room / lo)
+      nw = Math.round(Math.max(200, nw))
+      const nh = Math.round(Math.max(nw * lo, Math.min(room, nw * hi)))
+      setSize((prev) => (prev.w === nw && prev.h === nh && prev.wide === isWide ? prev : { w: nw, h: nh, wide: isWide }))
+    }
+    const ro = new ResizeObserver(measure)
     ro.observe(el)
+    ro.observe(pane)
     return () => ro.disconnect()
   }, [])
 
@@ -130,7 +156,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
       }
       // Trackpads send many small ones: follow the fingers directly, then snap when they stop.
       window.clearTimeout(wheelTimer.current)
-      paint(soft(posRef.current + delta / (w * 0.55)), false)
+      paint(soft(posRef.current + delta / pitch(w)), false)
       wheelTimer.current = window.setTimeout(() => settle(posRef.current), 130)
     }
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -160,10 +186,10 @@ export function Shelf({ active, onActive, onOpen }: Props) {
     const now = performance.now()
     const step = Math.max(1, now - d.lastT)
     // Velocity in covers per millisecond, lightly smoothed.
-    d.v = d.v * 0.6 + (-(e.clientX - d.lastX) / (w * 0.55) / step) * 0.4
+    d.v = d.v * 0.6 + (-(e.clientX - d.lastX) / pitch(w) / step) * 0.4
     d.lastX = e.clientX
     d.lastT = now
-    paint(soft(d.start - dx / (w * 0.55)), false)
+    paint(soft(d.start - dx / pitch(w)), false)
   }
   const endDrag = () => {
     const d = drag.current
@@ -186,9 +212,11 @@ export function Shelf({ active, onActive, onOpen }: Props) {
 
   return (
     <div>
-      <ProfileHero />
+      <div ref={hero}>
+        <ProfileHero />
+      </div>
 
-      <section aria-label="Sections" className="pb-10">
+      <section aria-label="Sections" className="pb-8">
         <div
           ref={stage}
           onPointerDown={onPointerDown}
@@ -197,9 +225,9 @@ export function Shelf({ active, onActive, onOpen }: Props) {
           onPointerCancel={endDrag}
           onClickCapture={onClickCapture}
           className="relative mx-auto cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
-          style={{ height: w * 1.5 }}
+          style={{ height: h + 64 }}
         >
-          <ul className="absolute inset-x-0 top-6">
+          <ul className="absolute inset-x-0 top-4">
             {cards.map((card, i) => {
               const front = i === active
               return (
@@ -217,42 +245,46 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                     onClick={() => (front ? onOpen(card.id) : onActive(i))}
                     aria-label={front ? `Open ${card.label}` : `Show ${card.label}`}
                     aria-keyshortcuts={String(i + 1)}
-                    className="relative block w-full rounded-[8px]"
+                    className={`relative block w-full rounded-[16px] text-left ${front ? 'hover:[&>.panel]:-translate-y-1' : ''}`}
+                    style={{ height: h }}
                     draggable={false}
                   >
-                    <Cover card={card} index={i} side={i !== nearest} />
+                    <Cover card={card} index={i} shape={wide ? 'wide' : 'tall'} still={i !== active} />
                     <span
                       aria-hidden
                       ref={(el) => {
                         shades.current[i] = el
                       }}
-                      className="pointer-events-none absolute inset-0 rounded-[8px] bg-black opacity-0 will-change-[opacity]"
+                      className="pointer-events-none absolute inset-0 rounded-[16px] bg-black opacity-0 will-change-[opacity]"
                     />
                   </button>
-
-                  <Reflection card={card} />
                 </li>
               )
             })}
           </ul>
-          <div aria-hidden className="floor-fade pointer-events-none absolute inset-x-0 bottom-0 z-[200] h-[22%]" />
         </div>
 
-        <div className="mx-auto mt-2 flex max-w-[560px] flex-col items-center px-5 text-center">
+        {/* Hint and button sit just under the front panel: on wide screens lined up with its edges, on phones stacked and centered. */}
+        <div
+          className={`relative z-10 mx-auto -mt-7 flex max-w-full gap-3 ${wide ? 'items-center justify-between' : 'flex-col items-center'}`}
+          style={{ width: w }}
+        >
           <p
             aria-hidden
-            className={`flex items-center gap-2 text-[12px] text-zinc-400 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
+            className={`flex items-center gap-2 whitespace-nowrap text-[12px] text-zinc-400 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
           >
             <svg viewBox="0 0 10 10" className="size-2"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Drag or swipe to browse
             <svg viewBox="0 0 10 10" className="size-2"><path d="M3.5 1.5 7 5 3.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </p>
 
-          <button type="button" onClick={() => onOpen(current.id)} className="key-dark mt-3 inline-flex h-8 items-center rounded-[6px] px-4 text-[13px] font-medium">
+          <button type="button" onClick={() => onOpen(current.id)} className={`btn-ink inline-flex h-8 shrink-0 items-center rounded-[6px] px-4 text-[13px] font-medium lg:h-10 lg:px-5 lg:text-[15px] ${wide ? 'ml-auto' : ''}`}>
             Open {current.label}
           </button>
         </div>
       </section>
+
+      <PhoneBio />
     </div>
   )
 }

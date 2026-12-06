@@ -197,7 +197,7 @@ export function Detail({ card, index, open, selected, onToggle, onBack }: Props)
       </div>
 
       <div className="grid grid-cols-[64px_1fr] items-end gap-4 px-5 pb-6 pt-6 sm:grid-cols-[168px_1fr] sm:gap-7 lg:px-8 lg:pt-8">
-        <Cover card={card} index={index} size="sm" />
+        <Cover card={card} index={index} shape="sm" />
         <div className="min-w-0 sm:pb-1">
           <h1 className="text-[32px] font-bold leading-none tracking-[-0.015em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
         </div>
