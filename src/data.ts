@@ -51,7 +51,7 @@ export const sections: Section[] = [
         role: 'Intelligence Launch Intern',
         dates: 'Summer 2027',
         bullets: ['Intelligence Launch Intern for Summer 2027'],
-        writeup: ['I accepted the offer in November 2026 and start in Summer 2027.'],
+        writeup: ['I accepted the offer in November 2026.'],
       },
       {
         id: 'rocca',
@@ -60,9 +60,7 @@ export const sections: Section[] = [
         place: 'Nashville, TN',
         dates: 'Spring 2027',
         bullets: ['Accepted to the ROCCA Lab’s Spring 2027 research cohort'],
-        writeup: [
-          'Vanderbilt’s Research on Conflict and Collective Action Lab. I was accepted in November 2026 and start with the Spring 2027 cohort.',
-        ],
+        writeup: ['I was accepted in November 2026 and join the Spring 2027 cohort.'],
       },
     ],
   },
@@ -185,7 +183,7 @@ export const education = [
   },
   {
     school: 'Binghamton University, State University of New York',
-    program: 'Business Administration (previous institution)',
+    program: 'Business Administration',
     place: 'Binghamton, NY',
     dates: 'Aug 2025 to May 2026',
     rows: [

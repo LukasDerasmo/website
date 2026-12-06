@@ -211,17 +211,12 @@ export function Detail({ card, index, open, selected, onToggle, onBack }: Props)
           </svg>
           Sections
         </button>
-        <span className="letterpress truncate text-[13px] text-zinc-500">
-          Sections <span className="text-zinc-400">/</span> <span className="text-zinc-900">{card.label}</span>
-        </span>
       </div>
 
       <div className="grid grid-cols-1 items-end gap-4 px-5 pb-6 pt-6 [&>:first-child]:w-[120px] sm:grid-cols-[168px_1fr] sm:gap-7 sm:[&>:first-child]:w-auto lg:px-8 lg:pt-8">
         <Cover card={card} index={index} size="sm" />
         <div className="min-w-0 pb-1">
-          <p className="text-[12px] font-semibold text-accent tnum">Section {pad2(index + 1)}</p>
-          <h1 className="letterpress mt-1 text-[32px] font-bold leading-none tracking-[-0.04em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
-          <p className="mt-2 text-[14px] text-zinc-500">{card.subtitle}</p>
+          <h1 className="letterpress text-[32px] font-bold leading-none tracking-[-0.04em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
         </div>
       </div>
 

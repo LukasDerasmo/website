@@ -239,11 +239,9 @@ export function Shelf({ active, onActive, onOpen }: Props) {
         </div>
 
         <div className="mx-auto mt-2 flex max-w-[560px] flex-col items-center px-5 text-center">
-          <p className="text-[13px] text-zinc-500">{current.subtitle}</p>
-
           <p
             aria-hidden
-            className={`mt-3 flex items-center gap-2 text-[12px] text-zinc-400 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
+            className={`flex items-center gap-2 text-[12px] text-zinc-400 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
           >
             <svg viewBox="0 0 10 10" className="size-2"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Drag or swipe to browse

@@ -126,15 +126,16 @@ export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canE
       <EdgeHint dir={1} show={more.right} onClick={() => nudge(1)} />
       </div>
 
-      <button
-        type="button"
-        onClick={onToggleAll}
-        aria-pressed={allOpen}
-        disabled={!canExpand}
-        className="key hidden h-7 shrink-0 items-center rounded-[6px] px-3 text-[13px] disabled:pointer-events-none disabled:opacity-45 md:inline-flex"
-      >
-        {allOpen ? 'Collapse all' : 'Expand all'}
-      </button>
+      {canExpand && (
+        <button
+          type="button"
+          onClick={onToggleAll}
+          aria-pressed={allOpen}
+          className="key hidden h-7 shrink-0 items-center rounded-[6px] px-3 text-[13px] md:inline-flex"
+        >
+          {allOpen ? 'Collapse all' : 'Expand all'}
+        </button>
+      )}
       <button type="button" onClick={onContact} aria-keyshortcuts="c" className="key-dark inline-flex h-7 shrink-0 items-center rounded-[6px] px-3 text-[13px] font-medium">
         Contact
       </button>
@@ -144,9 +145,8 @@ export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canE
 
 export const StatusStrip = memo(function StatusStrip({ text }: { text: string }) {
   return (
-    <div className="strip flex h-6 shrink-0 items-center justify-between gap-4 px-3 text-[11px] text-zinc-600 tnum" aria-hidden>
+    <div className="strip flex h-6 shrink-0 items-center px-3 text-[11px] text-zinc-600" aria-hidden>
       <span className="letterpress truncate">{text}</span>
-      <span className="letterpress shrink-0">{profile.domain}</span>
     </div>
   )
 })

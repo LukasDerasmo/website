@@ -143,17 +143,6 @@ async function runViewport(browser, vp) {
   for (const msg of await overlappingText(page, 'aside')) fail(vp.name, `sidebar text overlap: ${msg}`)
   for (const msg of await overlappingText(page, 'header, .chrome')) fail(vp.name, `toolbar text overlap: ${msg}`)
 
-  // Cover number vs subtitle on every cover (the "touching" bug).
-  const coverTouch = await page.evaluate(() =>
-    [...document.querySelectorAll('.cover')].flatMap((c) => {
-      const row = c.firstElementChild
-      if (!row || row.children.length < 2) return []
-      const [a, b] = [...row.children].map((x) => x.getBoundingClientRect())
-      return b.left - a.right < 4 ? [`cover ${c.textContent.trim().slice(0, 20)}: number and subtitle ${Math.round(b.left - a.right)}px apart`] : []
-    }),
-  )
-  coverTouch.forEach((m) => fail(vp.name, m))
-
   // Front label matches the front cover; arrow key moves both.
   const label = () => page.$eval('section[aria-label="Sections"] button.key-dark', (b) => b.textContent.trim().replace(/^Open /, ''))
   if ((await label()) !== 'Upcoming') fail(vp.name, `front label is "${await label()}", expected Upcoming`)

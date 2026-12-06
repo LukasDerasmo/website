@@ -29,12 +29,11 @@ function Bio({ size = 'sm' }: { size?: 'sm' | 'md' }) {
   )
 }
 
-/** Left source list: profile, sections, links. Desktop only. */
+/** Left source list: profile and sections. Desktop only. */
 export const SourceList = memo(function SourceList({ nav, activeSection, onSection, onHome }: Props) {
   return (
     <aside className="sourcelist hidden w-[260px] shrink-0 overflow-y-auto pb-4 lg:block">
-      <GroupLabel>Profile</GroupLabel>
-      <div className="px-4">
+      <div className="px-4 pt-5">
         <Bio />
       </div>
 
@@ -75,20 +74,6 @@ export const SourceList = memo(function SourceList({ nav, activeSection, onSecti
         })}
       </ul>
 
-      <GroupLabel>Links</GroupLabel>
-      <div className="px-4 text-[13px]">
-        <a href={`mailto:${profile.email}`} className="block truncate py-0.5 text-zinc-900 underline decoration-zinc-400/60 underline-offset-4 hover:decoration-zinc-900">
-          {profile.email}
-        </a>
-        <a
-          href={profile.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block truncate py-0.5 text-zinc-900 underline decoration-zinc-400/60 underline-offset-4 hover:decoration-zinc-900"
-        >
-          LinkedIn
-        </a>
-      </div>
     </aside>
   )
 })
