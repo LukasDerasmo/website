@@ -244,24 +244,34 @@ async function runViewport(browser, vp) {
   await sleep(200)
   if (!(await currentView(page)).h1.includes('Research')) fail(vp.name, 'deep link /#research did not open Research')
 
-  // ---- Toolbar strip on narrow screens: every section reachable, hint shown when cut off ----
+  // ---- Section menu: the toolbar strip on narrow screens, the sidebar on desktop ----
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
-  const strip = await page.evaluate(() => {
-    const nav = document.querySelector('nav[aria-label="Sections"]')
-    const hint = nav?.parentElement?.children[2]
-    return { overflow: nav.scrollWidth > nav.clientWidth + 2, hintShown: hint ? getComputedStyle(hint).opacity === '1' : false }
-  })
-  if (strip.overflow && !strip.hintShown) fail(vp.name, 'section strip is cut off but shows no scroll hint')
+  const desktop = await page.evaluate(() => innerWidth >= 1024)
+  if (desktop) {
+    const stripShown = await page.evaluate(() => !!document.querySelector('nav[aria-label="Sections"]')?.offsetParent)
+    if (stripShown) fail(vp.name, 'toolbar section strip shows on desktop next to the sidebar list')
+  } else {
+    const strip = await page.evaluate(() => {
+      const nav = document.querySelector('nav[aria-label="Sections"]')
+      const hint = nav?.parentElement?.children[2]
+      return { overflow: nav.scrollWidth > nav.clientWidth + 2, hintShown: hint ? getComputedStyle(hint).opacity === '1' : false }
+    })
+    if (strip.overflow && !strip.hintShown) fail(vp.name, 'section strip is cut off but shows no scroll hint')
+  }
+  const menu = desktop ? 'sidebar' : 'toolbar'
   for (const id of CARDS) {
-    const btn = await page.$(`nav[aria-label="Sections"] button[title^="${id[0].toUpperCase() + id.slice(1)}"]`)
+    const name = id[0].toUpperCase() + id.slice(1)
+    const btn = desktop
+      ? (await page.evaluateHandle((n) => [...document.querySelectorAll('aside button')].find((b) => b.textContent.trim().endsWith(n)) ?? null, name)).asElement()
+      : await page.$(`nav[aria-label="Sections"] button[title^="${name}"]`)
     if (!btn) {
-      fail(vp.name, `toolbar has no button for ${id}`)
+      fail(vp.name, `${menu} has no button for ${id}`)
       continue
     }
     await btn.evaluate((b) => b.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
     await btn.click()
     await sleep(150)
-    if ((await currentView(page)).hash !== `#${id}`) fail(vp.name, `toolbar button for ${id} did not open it`)
+    if ((await currentView(page)).hash !== `#${id}`) fail(vp.name, `${menu} button for ${id} did not open it`)
   }
   // Top-right Contact key.
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })

@@ -95,7 +95,9 @@ export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canE
 
   return (
     <div className="flex h-12 items-center gap-3 px-3">
-      <div className="relative min-w-0 flex-1">
+      {/* Sections live in the sidebar on desktop; this strip is the menu on smaller screens. */}
+      <div className="hidden flex-1 lg:block" />
+      <div className="relative min-w-0 flex-1 lg:hidden">
       <nav ref={strip} aria-label="Sections" className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="segmented">
           {nav.map((item, i) => {
