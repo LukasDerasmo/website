@@ -32,6 +32,8 @@ interface ToolbarProps {
   onSection: (id: string) => void
   onToggleAll: () => void
   onContact: () => void
+  /** Back to the covers; shown in the toolbar on desktop while a section is open. */
+  onBack: () => void
 }
 
 function Chevron({ dir }: { dir: -1 | 1 }) {
@@ -65,7 +67,7 @@ function EdgeHint({ dir, show, onClick }: { dir: -1 | 1; show: boolean; onClick:
   )
 }
 
-export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onToggleAll, onContact }: ToolbarProps) {
+export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onToggleAll, onContact, onBack }: ToolbarProps) {
   // On narrow screens the section strip scrolls sideways; show which way there is more.
   const strip = useRef<HTMLElement>(null)
   const [more, setMore] = useState({ left: false, right: false })
@@ -88,20 +90,30 @@ export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canE
 
   // Keep the current section's segment in view.
   useEffect(() => {
-    strip.current?.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    strip.current?.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
   }, [activeSection])
 
   const nudge = (dir: -1 | 1) => strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.6, behavior: 'smooth' })
 
   return (
     <div className="flex h-12 items-center gap-3 px-3">
-      {/* Sections live in the sidebar on desktop; this strip is the menu on smaller screens. */}
-      <div className="hidden flex-1 lg:block" />
+      {/* Sections live in the sidebar on desktop, so the toolbar's left side holds the back key there instead of a second strip. */}
+      <div className="hidden flex-1 lg:flex">
+        {activeSection && (
+          <button type="button" onClick={onBack} aria-keyshortcuts="Escape" className="key inline-flex h-7 items-center gap-1.5 rounded-[6px] pl-2 pr-3 text-[13px]">
+            <svg viewBox="0 0 10 10" aria-hidden className="size-2.5">
+              <path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Sections
+          </button>
+        )}
+      </div>
       <div className="relative min-w-0 flex-1 lg:hidden">
       <nav ref={strip} aria-label="Sections" className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="segmented">
           {nav.map((item, i) => {
             const on = item.id === activeSection
+            if (item.id === 'contact') return null
             return (
               <button
                 key={item.id}

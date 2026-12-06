@@ -23,6 +23,7 @@ function Bio({ size = 'sm' }: { size?: 'sm' | 'md' }) {
       <p>
         <span className={`letterpress block font-medium text-zinc-900 ${main}`}>{profile.degree}</span>
         <span className={`block text-zinc-600 ${sub}`}>{profile.minors}</span>
+        <span className={`block text-zinc-600 ${sub}`}>{profile.year}</span>
       </p>
       <p className={`text-zinc-700 ${sub} leading-relaxed`}>{profile.about.join(' ')}</p>
     </div>
@@ -48,7 +49,7 @@ export const SourceList = memo(function SourceList({ nav, activeSection, onSecti
               activeSection === null ? 'well font-medium text-zinc-900' : 'text-zinc-700 hover:bg-black/[0.04]'
             }`}
           >
-            <span className={activeSection === null ? 'lamp' : 'size-[7px] rounded-full border border-zinc-400/70'} aria-hidden />
+            <span className={activeSection === null ? 'lamp' : 'size-[7px]'} aria-hidden />
             <span className={`text-[11px] tnum ${activeSection === null ? 'font-semibold text-accent' : 'text-zinc-400'}`}>00</span>
             <span>All sections</span>
           </button>
@@ -65,7 +66,7 @@ export const SourceList = memo(function SourceList({ nav, activeSection, onSecti
                   on ? 'well font-medium text-zinc-900' : 'text-zinc-700 hover:bg-black/[0.04]'
                 }`}
               >
-                <span className={on ? 'lamp' : 'size-[7px] rounded-full border border-zinc-400/70'} aria-hidden />
+                <span className={on ? 'lamp' : 'size-[7px]'} aria-hidden />
                 <span className={`text-[11px] tnum ${on ? 'font-semibold text-accent' : 'text-zinc-400'}`}>{pad2(i + 1)}</span>
                 <span>{item.label}</span>
               </button>
@@ -82,8 +83,8 @@ export const SourceList = memo(function SourceList({ nav, activeSection, onSecti
 export const ProfileHero = memo(function ProfileHero() {
   return (
     <div className="px-5 pb-6 pt-8 lg:px-8 lg:pt-10">
-      <h1 className="letterpress text-[44px] font-bold leading-[0.95] tracking-[-0.045em] text-zinc-900 lg:text-[56px]">{profile.name}</h1>
-      <p className="mt-4 max-w-[40ch] text-[17px] leading-snug tracking-[-0.01em] text-zinc-700">{profile.summary}</p>
+      <h1 className="text-[44px] font-bold leading-[0.95] tracking-[-0.02em] text-zinc-900 lg:text-[56px]">{profile.name}</h1>
+      <p className="mt-4 max-w-[40ch] text-[17px] leading-snug text-zinc-700">{profile.summary}</p>
 
       <div className="groupbox mt-6 px-4 py-4 lg:hidden">
         <Bio size="md" />

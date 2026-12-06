@@ -64,10 +64,9 @@
       .b-flow { position: relative; height: 230px; margin: 40px 0 24px; }
       .b-tile { position: absolute; top: 0; left: 50%; width: 170px; height: 170px; border-radius: 8px; }
       .b-tile.c { transform: translateX(-50%); box-shadow: 0 12px 22px -12px rgba(24,24,27,.35); }
-      .b-tile.l1 { transform: translateX(calc(-50% - 120px)) perspective(1100px) translateZ(-90px) rotateY(62deg); }
-      .b-tile.l2 { transform: translateX(calc(-50% - 170px)) perspective(1100px) translateZ(-90px) rotateY(62deg); }
       .b-tile.r1 { transform: translateX(calc(-50% + 120px)) perspective(1100px) translateZ(-90px) rotateY(-62deg); }
       .b-tile.r2 { transform: translateX(calc(-50% + 170px)) perspective(1100px) translateZ(-90px) rotateY(-62deg); }
+      .b-tile.r3 { transform: translateX(calc(-50% + 220px)) perspective(1100px) translateZ(-90px) rotateY(-62deg); }
 
       @media (min-width: 1024px) {
         #boot { padding: 24px; box-sizing: border-box; zoom: 0.8; }
@@ -75,12 +74,11 @@
         .b-side { display: block; }
         .b-segs { visibility: hidden; }
         .b-main { padding: 40px 32px; }
-        .b-flow { height: 300px; }
-        .b-tile { width: 240px; height: 240px; }
-        .b-tile.l1 { transform: translateX(calc(-50% - 160px)) perspective(1100px) translateZ(-130px) rotateY(62deg); }
-        .b-tile.l2 { transform: translateX(calc(-50% - 235px)) perspective(1100px) translateZ(-130px) rotateY(62deg); }
+        .b-flow { height: 340px; }
+        .b-tile { width: 280px; height: 280px; }
         .b-tile.r1 { transform: translateX(calc(-50% + 160px)) perspective(1100px) translateZ(-130px) rotateY(-62deg); }
         .b-tile.r2 { transform: translateX(calc(-50% + 235px)) perspective(1100px) translateZ(-130px) rotateY(-62deg); }
+        .b-tile.r3 { transform: translateX(calc(-50% + 310px)) perspective(1100px) translateZ(-130px) rotateY(-62deg); }
       }
       @media (prefers-reduced-motion: reduce) {
         .b { animation: none; }
@@ -127,9 +125,8 @@
             <span class="b" style="width: min(360px, 70%); height: 13px; margin-top: 22px"></span>
             <span class="b" style="width: min(260px, 52%); height: 13px; margin-top: 10px"></span>
             <div class="b-flow">
-              <span class="b b-tile l2"></span>
+              <span class="b b-tile r3"></span>
               <span class="b b-tile r2"></span>
-              <span class="b b-tile l1"></span>
               <span class="b b-tile r1"></span>
               <span class="b b-tile c"></span>
             </div>

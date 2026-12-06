@@ -25,7 +25,10 @@ const VIEWPORTS = [
   { name: 'phone-320', width: 320, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ]
 
-const CARDS = ['upcoming', 'investigations', 'research', 'organizations', 'education', 'toolkit', 'contact']
+const CARDS = ['investigations', 'research', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
+const title = (id) => id[0].toUpperCase() + id.slice(1)
+const FIRST = title(CARDS[0])
+const SECOND = title(CARDS[1])
 
 const failures = []
 const warnings = []
@@ -145,10 +148,10 @@ async function runViewport(browser, vp) {
 
   // Front label matches the front cover; arrow key moves both.
   const label = () => page.$eval('section[aria-label="Sections"] button.key-dark', (b) => b.textContent.trim().replace(/^Open /, ''))
-  if ((await label()) !== 'Upcoming') fail(vp.name, `front label is "${await label()}", expected Upcoming`)
+  if ((await label()) !== FIRST) fail(vp.name, `front label is "${await label()}", expected ${FIRST}`)
   await page.keyboard.press('ArrowRight')
   await sleep(900)
-  if ((await label()) !== 'Investigations') fail(vp.name, `after ArrowRight label is "${await label()}", expected Investigations`)
+  if ((await label()) !== SECOND) fail(vp.name, `after ArrowRight label is "${await label()}", expected ${SECOND}`)
   await page.keyboard.press('ArrowLeft')
   await sleep(900)
 
@@ -159,22 +162,30 @@ async function runViewport(browser, vp) {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3)
     await page.mouse.wheel({ deltaY: 100 })
     await sleep(900)
-    if ((await label()) !== 'Investigations') fail(vp.name, `vertical wheel over covers did not advance (label "${await label()}")`)
+    if ((await label()) !== SECOND) fail(vp.name, `vertical wheel over covers did not advance (label "${await label()}")`)
     await page.mouse.wheel({ deltaY: -100 })
     await sleep(900)
   }
 
   // Clicking a side cover brings it forward; clicking the front cover opens it.
-  const side = await page.$('button[aria-label="Show Investigations"]')
+  const side = await page.$(`button[aria-label="Show ${SECOND}"]`)
   if (side) {
     await side.click()
     await sleep(900)
-    if ((await label()) !== 'Investigations') fail(vp.name, 'clicking the Investigations cover did not bring it forward')
-    await (await page.$('button[aria-label="Open Investigations"]'))?.click()
+    if ((await label()) !== SECOND) fail(vp.name, `clicking the ${SECOND} cover did not bring it forward`)
+    await (await page.$(`button[aria-label="Open ${SECOND}"]`))?.click()
     await sleep(300)
     const v = await currentView(page)
-    if (v.hash !== '#investigations') fail(vp.name, `clicking the front cover opened ${v.hash || 'nothing'}, expected #investigations`)
-  } else fail(vp.name, 'no "Show Investigations" cover button')
+    if (v.hash !== `#${CARDS[1]}`) fail(vp.name, `clicking the front cover opened ${v.hash || 'nothing'}, expected #${CARDS[1]}`)
+  } else fail(vp.name, `no "Show ${SECOND}" cover button`)
+
+  // Side covers hide their labels (they only ever showed cut off); the front one shows it.
+  await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
+  await sleep(400)
+  const labels = await page.evaluate(() =>
+    [...document.querySelectorAll('section[aria-label="Sections"] li .cover > p')].map((p) => getComputedStyle(p).opacity),
+  )
+  if (labels.filter((o) => o === '1').length !== 1) fail(vp.name, `expected exactly one visible cover label, got ${labels.join(',')}`)
 
   // ---- Every card: open via keyboard, check heading, rows, overflow, overlap ----
   for (const [i, id] of CARDS.entries()) {
@@ -234,7 +245,10 @@ async function runViewport(browser, vp) {
   // Back button in the album view.
   await page.keyboard.press('5')
   await sleep(150)
-  const back = await page.$('main button[aria-keyshortcuts="Escape"]')
+  const back = (
+    await page.evaluateHandle(() => [...document.querySelectorAll('button[aria-keyshortcuts="Escape"]')].find((b) => b.offsetParent) ?? null)
+  ).asElement()
+  if (!back) fail(vp.name, 'no visible Sections back button')
   await back?.click()
   await sleep(200)
   if ((await currentView(page)).hash !== '') fail(vp.name, 'the Sections back button did not return to the shelf')
@@ -259,8 +273,8 @@ async function runViewport(browser, vp) {
     if (strip.overflow && !strip.hintShown) fail(vp.name, 'section strip is cut off but shows no scroll hint')
   }
   const menu = desktop ? 'sidebar' : 'toolbar'
-  for (const id of CARDS) {
-    const name = id[0].toUpperCase() + id.slice(1)
+  for (const id of desktop ? CARDS : CARDS.filter((c) => c !== 'contact')) {
+    const name = title(id)
     const btn = desktop
       ? (await page.evaluateHandle((n) => [...document.querySelectorAll('aside button')].find((b) => b.textContent.trim().endsWith(n)) ?? null, name)).asElement()
       : await page.$(`nav[aria-label="Sections"] button[title^="${name}"]`)

@@ -166,6 +166,7 @@ export default function App() {
             onSection={openCard}
             onToggleAll={toggleAll}
             onContact={openContact}
+            onBack={goHome}
           />
         </div>
 

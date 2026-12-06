@@ -2,8 +2,20 @@
 
 @theme {
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --color-edge: #e4e4e7;
+  --color-edge: #e2dfda;
   --color-accent: #b4470c;
+  /* Warm grays that match the paper-colored surfaces. */
+  --color-zinc-50: #faf9f7;
+  --color-zinc-100: #f3f2ef;
+  --color-zinc-200: #e5e2dd;
+  --color-zinc-300: #d2cec7;
+  --color-zinc-400: #8c877f;
+  --color-zinc-500: #6e6961;
+  --color-zinc-600: #58534c;
+  --color-zinc-700: #45413b;
+  --color-zinc-800: #302d29;
+  --color-zinc-900: #22201d;
+  --color-zinc-950: #161513;
 }
 
 @layer base {
@@ -47,14 +59,6 @@
 
 /* ---------- Skeuomorphic surfaces ---------- */
 
-/* Brushed header plate: soft top light, faint underside shadow. */
-@utility plate {
-  background: linear-gradient(180deg, #ffffff 0%, #f6f6f7 55%, #efeff1 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.035),
-    0 1px 2px rgba(24, 24, 27, 0.05);
-}
 
 /* Orange indicator lamp. */
 @utility lamp {
@@ -70,48 +74,48 @@
 
 /* Raised light key. */
 @utility key {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f1f3 100%);
-  border: 1px solid #d4d4d8;
-  border-bottom-color: #c4c4c9;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f1ee 100%);
+  border: 1px solid #d4d1cb;
+  border-bottom-color: #c4c0b9;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 1px 1px rgba(24, 24, 27, 0.07),
-    0 1px 3px rgba(24, 24, 27, 0.05);
+    0 1px 1px rgba(30, 27, 23, 0.07),
+    0 1px 3px rgba(30, 27, 23, 0.05);
   color: var(--color-zinc-800);
   &:hover {
-    background: linear-gradient(180deg, #ffffff 0%, #e9e9ec 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #eae8e4 100%);
     color: var(--color-zinc-950);
   }
   &:active,
   &[aria-pressed="true"] {
-    background: linear-gradient(180deg, #e7e7ea 0%, #f1f1f3 100%);
-    box-shadow: inset 0 1px 2px rgba(24, 24, 27, 0.14);
+    background: linear-gradient(180deg, #e8e6e2 0%, #f2f1ee 100%);
+    box-shadow: inset 0 1px 2px rgba(30, 27, 23, 0.14);
   }
 }
 
 /* Raised dark key. */
 @utility key-dark {
-  background: linear-gradient(180deg, #3f3f46 0%, #18181b 100%);
-  border: 1px solid #09090b;
+  background: linear-gradient(180deg, #46423d 0%, #1d1b18 100%);
+  border: 1px solid #0e0d0b;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 1px 2px rgba(9, 9, 11, 0.3);
+    0 1px 2px rgba(14, 13, 11, 0.3);
   color: #ffffff;
   &:hover {
-    background: linear-gradient(180deg, #52525b 0%, #27272a 100%);
+    background: linear-gradient(180deg, #57534c 0%, #2b2925 100%);
   }
   &:active {
-    background: linear-gradient(180deg, #18181b 0%, #27272a 100%);
+    background: linear-gradient(180deg, #1d1b18 0%, #2b2925 100%);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
   }
 }
 
-/* Recessed well: engraved labels, opened panels, pressed nav items. */
+/* Recessed well for the selected source-list row: darker than the sidebar, shadow along the top edge. */
 @utility well {
-  background: linear-gradient(180deg, #f2f2f4 0%, #f8f8f9 100%);
+  background: linear-gradient(180deg, #d9d6d0 0%, #e0ddd7 100%);
   box-shadow:
-    inset 0 1px 2px rgba(24, 24, 27, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 1px 2px rgba(30, 27, 23, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 /* Letterpress: text pressed into a light surface. */
@@ -125,24 +129,24 @@
 @utility window {
   background: #f7f7f6;
   box-shadow:
-    0 0 0 1px rgba(24, 24, 27, 0.2),
-    0 24px 60px -16px rgba(24, 24, 27, 0.4),
-    0 6px 16px rgba(24, 24, 27, 0.08);
+    0 0 0 1px rgba(30, 27, 23, 0.2),
+    0 24px 60px -16px rgba(30, 27, 23, 0.4),
+    0 6px 16px rgba(30, 27, 23, 0.08);
 }
 
 /* Unified title bar + toolbar: one continuous brushed gradient. */
 @utility chrome {
-  background: linear-gradient(180deg, #fbfbfb 0%, #ececee 45%, #dededf 100%);
+  background: linear-gradient(180deg, #fbfbfb 0%, #edebe7 45%, #dfddd8 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(24, 24, 27, 0.16);
+    inset 0 -1px 0 rgba(30, 27, 23, 0.16);
 }
 
 /* Bottom status strip. */
 @utility strip {
-  background: linear-gradient(180deg, #ececee 0%, #e0e0e2 100%);
+  background: linear-gradient(180deg, #edebe7 0%, #e1dfda 100%);
   box-shadow:
-    inset 0 1px 0 rgba(24, 24, 27, 0.12),
+    inset 0 1px 0 rgba(30, 27, 23, 0.12),
     inset 0 2px 0 rgba(255, 255, 255, 0.8);
 }
 
@@ -152,7 +156,7 @@
   height: 12px;
   border-radius: 9999px;
   box-shadow:
-    0 0 0 1px rgba(24, 24, 27, 0.4),
+    0 0 0 1px rgba(30, 27, 23, 0.4),
     inset 0 -1px 1px rgba(0, 0, 0, 0.3),
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
     0 1px 0 rgba(255, 255, 255, 0.7);
@@ -161,37 +165,37 @@
 /* Sidebar source list. */
 @utility sourcelist {
   background: linear-gradient(180deg, #f1f0ed 0%, #e7e5e1 100%);
-  box-shadow: inset -1px 0 0 rgba(24, 24, 27, 0.14);
+  box-shadow: inset -1px 0 0 rgba(30, 27, 23, 0.14);
 }
 
 /* Raised group box holding one entry. */
 @utility groupbox {
   background: #ffffff;
-  border: 1px solid #d6d6da;
+  border: 1px solid #d8d5cf;
   border-radius: 7px;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 1px 2px rgba(24, 24, 27, 0.05);
+    0 1px 2px rgba(30, 27, 23, 0.05);
 }
 
 /* Segmented control: a row of joined keys. */
 @utility segmented {
   display: inline-flex;
-  border: 1px solid #c4c4c9;
-  border-bottom-color: #b4b4ba;
+  border: 1px solid #c4c0b9;
+  border-bottom-color: #b7b2aa;
   border-radius: 6px;
   overflow: hidden;
-  background: linear-gradient(180deg, #ffffff 0%, #ededef 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #eeece8 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 1px 1px rgba(24, 24, 27, 0.08);
+    0 1px 1px rgba(30, 27, 23, 0.08);
   & > * + * {
-    border-left: 1px solid #cfcfd4;
+    border-left: 1px solid #d1cdc6;
   }
 }
 @utility segment-on {
-  background: linear-gradient(180deg, #dcdcdf 0%, #e9e9ec 100%);
-  box-shadow: inset 0 1px 3px rgba(24, 24, 27, 0.18);
+  background: linear-gradient(180deg, #dddad5 0%, #eae8e4 100%);
+  box-shadow: inset 0 1px 3px rgba(30, 27, 23, 0.18);
 }
 
 /* ---------- Hardware panel (document pane) ---------- */
@@ -201,57 +205,53 @@
   background: linear-gradient(180deg, #e7e6e2 0%, #e2e1dd 100%);
 }
 
-/* Raised brushed-metal faceplate holding one entry. */
+/* Raised faceplate holding a section's rows. */
 @utility faceplate {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0 2px, rgba(24, 24, 27, 0.014) 2px 3px),
-    linear-gradient(180deg, #f8f8f9 0%, #eeeef0 100%);
-  border: 1px solid #c6c6cb;
-  border-bottom-color: #b9b9bf;
+  background: linear-gradient(180deg, #f9f8f6 0%, #efede9 100%);
+  border: 1px solid #c9c5be;
+  border-bottom-color: #bcb7af;
   border-radius: 8px;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(24, 24, 27, 0.05),
-    0 1px 1px rgba(24, 24, 27, 0.08),
-    0 4px 10px -6px rgba(24, 24, 27, 0.25);
+    inset 0 -1px 0 rgba(30, 27, 23, 0.05),
+    0 1px 1px rgba(30, 27, 23, 0.08),
+    0 4px 10px -6px rgba(30, 27, 23, 0.25);
 }
 
 /* Beveled title strip across the top of a faceplate, ending in a machined groove. */
 @utility bevel-strip {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0 2px, rgba(24, 24, 27, 0.02) 2px 3px),
-    linear-gradient(180deg, #ffffff 0%, #ebebed 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ecebe7 100%);
   box-shadow:
-    inset 0 -1px 0 rgba(24, 24, 27, 0.13),
+    inset 0 -1px 0 rgba(30, 27, 23, 0.13),
     0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* Machined groove between rows: dark cut over a light edge. */
 @utility groove {
   box-shadow:
-    inset 0 1px 0 rgba(24, 24, 27, 0.09),
+    inset 0 1px 0 rgba(30, 27, 23, 0.09),
     inset 0 2px 0 rgba(255, 255, 255, 0.75);
 }
 
 /* Recessed readout window for opened lines. */
 @utility readout {
   background: linear-gradient(180deg, #f6f6f5 0%, #fcfcfb 100%);
-  border: 1px solid #c9c9ce;
+  border: 1px solid #cbc7c0;
   border-radius: 5px;
   box-shadow:
-    inset 0 2px 4px rgba(24, 24, 27, 0.11),
+    inset 0 2px 4px rgba(30, 27, 23, 0.11),
     inset 0 0 0 1px rgba(255, 255, 255, 0.5),
     0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* Engraved metal label. */
 @utility engraved {
-  background: linear-gradient(180deg, #f1f1f2 0%, #dedee1 100%);
-  border: 1px solid #b9b9bf;
+  background: linear-gradient(180deg, #f2f1ee 0%, #dfdcd7 100%);
+  border: 1px solid #bcb7af;
   border-radius: 3px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 1px rgba(24, 24, 27, 0.1);
+    0 1px 1px rgba(30, 27, 23, 0.1);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
@@ -261,9 +261,9 @@
 @utility cover {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 0 0 1px rgba(24, 24, 27, 0.1),
-    0 2px 4px rgba(24, 24, 27, 0.12),
-    0 12px 22px -12px rgba(24, 24, 27, 0.45);
+    inset 0 0 0 1px rgba(30, 27, 23, 0.1),
+    0 2px 4px rgba(30, 27, 23, 0.12),
+    0 12px 22px -12px rgba(30, 27, 23, 0.45);
   &::after {
     content: "";
     position: absolute;
@@ -274,16 +274,6 @@
   }
 }
 
-/* The ledge the covers stand on. */
-@utility ledge {
-  height: 12px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #fbfbfa 0%, #e3e2de 60%, #cfcdc7 100%);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 1px 0 rgba(24, 24, 27, 0.12),
-    0 6px 12px -6px rgba(24, 24, 27, 0.35);
-}
 
 /* ---------- Cover carousel ---------- */
 

@@ -101,7 +101,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
   useEffect(() => {
     const el = stage.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.round(Math.min(260, Math.max(150, e.contentRect.width * 0.36)))))
+    const ro = new ResizeObserver(([e]) => setW(Math.round(Math.min(300, Math.max(150, e.contentRect.width * 0.36)))))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -220,7 +220,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                     className="relative block w-full rounded-[8px]"
                     draggable={false}
                   >
-                    <Cover card={card} index={i} />
+                    <Cover card={card} index={i} side={i !== nearest} />
                     <span
                       aria-hidden
                       ref={(el) => {

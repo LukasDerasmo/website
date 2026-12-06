@@ -43,12 +43,14 @@ export function CoverIcon({ id, className = '' }: { id: string; className?: stri
 interface CoverProps {
   card: Card
   index: number
-  /** Only changes the type scale. */
+  /** sm is the album-view cover beside the big title, so it shows no label. */
   size?: 'lg' | 'sm'
+  /** A side cover on the shelf: its label would only show cut off, so it fades out. */
+  side?: boolean
 }
 
 /** Square cover art for a card. */
-export const Cover = memo(function Cover({ card, index, size = 'lg' }: CoverProps) {
+export const Cover = memo(function Cover({ card, index, size = 'lg', side = false }: CoverProps) {
   const look = looks[card.id]
   const lg = size === 'lg'
   return (
@@ -63,9 +65,11 @@ export const Cover = memo(function Cover({ card, index, size = 'lg' }: CoverProp
       </div>
       {/* Its own clipped box: iOS Safari stops honoring overflow + rounded corners while a cover moves in 3D, and the icon would spill out. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[8px] [clip-path:inset(0_round_8px)]">
-        <CoverIcon id={card.id} className={`absolute opacity-[0.16] ${lg ? '-bottom-4 -right-4 size-[62%]' : '-bottom-3 -right-3 size-[62%]'}`} />
+        <CoverIcon id={card.id} className={`absolute opacity-[0.16] ${lg ? '-right-3 -top-3 size-[50%]' : '-right-2 -top-2 size-[50%]'}`} />
       </span>
-      <p className={`relative text-[10.5cqw] font-bold leading-[0.95] tracking-[-0.04em] ${lg ? 'p-4' : 'p-3'}`}>{card.label}</p>
+      {lg && (
+        <p className={`relative p-4 text-[10.5cqw] font-bold leading-[0.95] tracking-[-0.015em] transition-opacity duration-200 ${side ? 'opacity-0' : ''}`}>{card.label}</p>
+      )}
     </div>
   )
 })

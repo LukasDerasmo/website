@@ -14,25 +14,11 @@ interface Props {
   onBack: () => void
 }
 
-const stripe = (i: number) => (i % 2 ? 'bg-white/35' : '')
-
 function Chevron({ open }: { open: boolean }) {
   return (
     <svg viewBox="0 0 10 10" aria-hidden className={`mt-[6px] size-2.5 text-zinc-500 transition-transform duration-100 ${open ? 'rotate-180' : ''}`}>
       <path d="M1.5 3.2 5 6.8l3.5-3.6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  )
-}
-
-function ColumnHeads({ cols, template }: { cols: string[]; template: string }) {
-  return (
-    <div className={`bevel-strip grid gap-3 px-5 py-2 text-[11px] font-medium text-zinc-500 ${template}`} aria-hidden>
-      {cols.map((c, i) => (
-        <span key={i} className={i === cols.length - 1 && c ? 'text-right' : ''}>
-          {c}
-        </span>
-      ))}
-    </div>
   )
 }
 
@@ -45,7 +31,7 @@ function PlainRows({ rows }: { rows: { title: string; note?: string }[] }) {
   return (
     <ol>
       {rows.map((r, i) => (
-        <li key={r.title} className={`grid grid-cols-[28px_1fr_auto] items-baseline gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''} ${stripe(i)}`}>
+        <li key={r.title} className={`grid grid-cols-[28px_1fr_auto] items-baseline gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''}`}>
           <span className="text-[13px] text-zinc-400 tnum">{pad2(i + 1)}</span>
           <span className="letterpress min-w-0 text-[15px] font-medium text-zinc-900">{r.title}</span>
           <span className="text-[12px] text-zinc-500">{r.note}</span>
@@ -73,7 +59,7 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
   return (
     <li
       data-track-idx={index}
-      className={`${index > 0 ? 'groove' : ''} ${selected ? 'bg-white/70 shadow-[inset_3px_0_0_var(--color-accent)]' : stripe(index)}`}
+      className={`${index > 0 ? 'groove' : ''} ${selected ? 'bg-white/70' : ''}`}
     >
       <button
         type="button"
@@ -84,7 +70,7 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
       >
         <span className={`pt-[2px] text-[13px] tnum ${open || selected ? 'font-semibold text-accent' : 'text-zinc-400'}`}>{pad2(index + 1)}</span>
         <span className="min-w-0">
-          <span className="letterpress block text-[16px] font-bold leading-snug tracking-[-0.015em] text-zinc-900">{title}</span>
+          <span className="letterpress block text-[16px] font-bold leading-snug text-zinc-900">{title}</span>
           <span className="block text-[13px] leading-snug text-zinc-600">{sub}</span>
           <span className="mt-0.5 block text-[12px] text-zinc-500 tnum md:hidden">{meta}</span>
         </span>
@@ -102,7 +88,7 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
 
 function Writeup({ entry }: { entry: Entry }) {
   return (
-    <div className="readout px-5 py-4">
+    <div className="readout max-w-[calc(72ch+2.5rem)] px-5 py-4">
       <div className="max-w-[72ch] space-y-3 text-[15px] leading-[1.65] text-zinc-800">
         {entry.writeup.map((p, i) => (
           <p key={i}>{p}</p>
@@ -117,7 +103,6 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
     case 'entries':
       return (
         <>
-          <ColumnHeads cols={['#', 'Title', 'Dates', '']} template="grid-cols-[28px_1fr_14px] md:grid-cols-[28px_1fr_auto_14px]" />
           <ol>
             {card.section!.entries.map((e, i) => (
               <Track
@@ -147,7 +132,6 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
     case 'education':
       return (
         <>
-          <ColumnHeads cols={['#', 'School', 'Dates', '']} template="grid-cols-[28px_1fr_14px] md:grid-cols-[28px_1fr_auto_14px]" />
           <ol>
             {education.map((e, i) => (
               <Track
@@ -180,10 +164,9 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
     case 'toolkit':
       return (
         <>
-          <ColumnHeads cols={['#', 'Group', '']} template="grid-cols-[28px_1fr]" />
           <ol>
             {toolkit.map((s, i) => (
-              <li key={s.k} className={`grid grid-cols-[28px_1fr] gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''} ${stripe(i)}`}>
+              <li key={s.k} className={`grid grid-cols-[28px_1fr] gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''}`}>
                 <span className="pt-[2px] text-[13px] text-zinc-400 tnum">{pad2(i + 1)}</span>
                 <span className="min-w-0">
                   <span className="letterpress block text-[15px] font-medium text-zinc-900">{s.k}</span>
@@ -204,7 +187,7 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
 export function Detail({ card, index, open, selected, onToggle, onBack }: Props) {
   return (
     <div>
-      <div className="bevel-strip sticky top-0 z-10 flex h-10 items-center gap-3 px-4 lg:px-8">
+      <div className="bevel-strip sticky top-0 z-10 flex h-10 items-center gap-3 px-4 lg:hidden">
         <button type="button" onClick={onBack} aria-keyshortcuts="Escape" className="key inline-flex h-7 items-center gap-1.5 rounded-[6px] pl-2 pr-3 text-[13px]">
           <svg viewBox="0 0 10 10" aria-hidden className="size-2.5">
             <path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -213,10 +196,10 @@ export function Detail({ card, index, open, selected, onToggle, onBack }: Props)
         </button>
       </div>
 
-      <div className="grid grid-cols-1 items-end gap-4 px-5 pb-6 pt-6 [&>:first-child]:w-[120px] sm:grid-cols-[168px_1fr] sm:gap-7 sm:[&>:first-child]:w-auto lg:px-8 lg:pt-8">
+      <div className="grid grid-cols-[64px_1fr] items-end gap-4 px-5 pb-6 pt-6 sm:grid-cols-[168px_1fr] sm:gap-7 lg:px-8 lg:pt-8">
         <Cover card={card} index={index} size="sm" />
-        <div className="min-w-0 pb-1">
-          <h1 className="letterpress text-[32px] font-bold leading-none tracking-[-0.04em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
+        <div className="min-w-0 sm:pb-1">
+          <h1 className="text-[32px] font-bold leading-none tracking-[-0.015em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
         </div>
       </div>
 
