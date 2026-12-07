@@ -38,6 +38,8 @@ Résumé content lives in `src/data.ts`. Posts live in `src/posts/`.
    ```
    The site rebuilds itself and the post is live a couple of minutes later.
 
+The Writing section stays off the site until the first post is published.
+
 Drafts never leave your computer's preview: the build skips them, so they aren't on the site, in the sitemap or in the RSS feed.
 
 ## Résumé and GitHub links

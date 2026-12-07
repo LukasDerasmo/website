@@ -7,9 +7,6 @@ import { pad2 } from './primitives'
 
 /** The Writing section: published posts, newest first, laid out like the Projects rows. */
 export function PostList() {
-  if (posts.length === 0) {
-    return <p className="px-5 py-6 text-[15px] text-zinc-600">Nothing published yet.</p>
-  }
   return (
     <ol>
       {posts.map((p, i) => (
@@ -41,7 +38,7 @@ export function PostList() {
   )
 }
 
-const writingIndex = cards.findIndex((c) => c.id === 'writing')
+const writingIndex = Math.max(0, cards.findIndex((c) => c.id === 'writing'))
 
 /** One post on its own page: title, date, the text set for reading, and a way back to the list. */
 export function PostView({ post }: { post: Post }) {

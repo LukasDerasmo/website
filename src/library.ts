@@ -1,3 +1,4 @@
+import { posts } from 'virtual:posts'
 import { education, sections, type Section } from './data'
 
 export type CardKind = 'entries' | 'writing' | 'education' | 'toolkit' | 'contact'
@@ -12,10 +13,10 @@ export interface Card {
 
 const entryCards: Card[] = sections.map((s) => ({ id: s.id, label: s.label, kind: 'entries' as const, section: s }))
 
-/** Writing sits right after Projects. */
+/** Writing sits right after Projects, and only appears once there's a published post. */
 export const cards: Card[] = [
   entryCards[0],
-  { id: 'writing', label: 'Writing', kind: 'writing' },
+  ...(posts.length ? [{ id: 'writing', label: 'Writing', kind: 'writing' as const }] : []),
   ...entryCards.slice(1),
   { id: 'education', label: 'Education', kind: 'education' },
   { id: 'toolkit', label: 'Toolkit', kind: 'toolkit' },

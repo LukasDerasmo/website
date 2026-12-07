@@ -196,8 +196,8 @@ export default function App({ path }: { path: string }) {
 
   return (
     <NavigateContext.Provider value={navigate}>
-      <div className="flex h-full justify-center lg:p-6">
-        <div className="window flex h-full w-full max-w-[1360px] flex-col overflow-clip lg:rounded-[10px]">
+      <div className="flex h-full">
+        <div className="window flex h-full w-full flex-col overflow-clip">
           <header className="chrome shrink-0">
             <TitleBar />
             <Toolbar
