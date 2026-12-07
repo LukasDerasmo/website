@@ -348,7 +348,7 @@
   .m-fader-1 { transform: translateX(68cqw); }
   .m-fader-2 { transform: translateX(70cqw); animation: m-fader-2 2.4s ease-in-out; }
   .m-fader-3 { transform: translateX(52cqw); }
-  .m-fader-4 { transform: translateX(40cqw); animation: m-fader-4 2.4s ease-in-out; }
+  .m-fader-4 { transform: translateX(78cqw); animation: m-fader-4 2.4s ease-in-out; }
 
   /* A drawing starts a beat after the carousel settles, so it never moves while the panels turn.
      Until then it shows its first frame ("backwards"); afterwards it drops back to its own style, the last frame. */
@@ -436,7 +436,7 @@
 @keyframes m-fill-2 { 0%, 40% { opacity: 0; } 52% { opacity: 1; } }
 @keyframes m-fill-3 { 0%, 70% { opacity: 0; } 82% { opacity: 1; } }
 @keyframes m-fader-2 { from { transform: translateX(30cqw); } }
-@keyframes m-fader-4 { from { transform: translateX(78cqw); } }
+@keyframes m-fader-4 { from { transform: translateX(40cqw); } }
 
 /* Window lights: pale red, seafoam and pale blue glass, with a glossy highlight and a soft glow. */
 @utility light-red {
