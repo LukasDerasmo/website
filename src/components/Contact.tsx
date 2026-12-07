@@ -3,7 +3,7 @@ import { profile } from '../data'
 
 type ClipState = 'idle' | 'copied' | 'error'
 
-const btn = 'key inline-flex h-7 items-center rounded-[6px] px-3 text-[13px]'
+const btn = 'hit key inline-flex h-7 items-center rounded-[6px] px-3 text-[13px]'
 
 /** Lets a long address wrap at a natural seam (before "@", after "/in/") on narrow phones instead of mid-word. */
 function Breakable({ text, at }: { text: string; at: string }) {
@@ -43,12 +43,12 @@ export function ContactRows() {
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[80px_1fr_auto]">
         <dt className="caption col-span-2 sm:col-span-1">Email</dt>
         <dd className="min-w-0 text-[15px] text-zinc-900 [overflow-wrap:anywhere]">
-          <a href={`mailto:${profile.email}`} className="underline decoration-zinc-400/60 underline-offset-4 hover:decoration-zinc-900">
+          <a href={`mailto:${profile.email}`} className="hit inline-block underline decoration-zinc-400/60 underline-offset-4 hover:decoration-zinc-900">
             <Breakable text={profile.email} at="@" />
           </a>
         </dd>
         <dd className="flex">
-          <button type="button" onClick={copy} className={`${btn} min-w-[64px] justify-center`}>
+          <button type="button" onClick={copy} className={`js-only ${btn} min-w-[64px] justify-center`}>
             {clip === 'copied' ? 'Copied' : clip === 'error' ? 'Select it' : 'Copy'}
           </button>
           <span role="status" aria-live="polite" className="sr-only">
@@ -59,7 +59,7 @@ export function ContactRows() {
       <div className="grid grid-cols-1 items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[80px_1fr]">
         <dt className="caption">LinkedIn</dt>
         <dd className="min-w-0 text-[15px] text-zinc-900 [overflow-wrap:anywhere]">
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="underline decoration-zinc-400/60 underline-offset-4 hover:decoration-zinc-900">
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="hit inline-block underline decoration-zinc-400/60 underline-offset-4 hover:decoration-zinc-900">
             <Breakable text={profile.linkedinLabel} at="/in/" />
           </a>
         </dd>

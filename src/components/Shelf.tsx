@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { cards } from '../library'
 import { Cover } from './Cover'
+import { Link } from './Link'
 import { PhoneBio, ProfileHero } from './Sidebar'
 
 interface Props {
   active: number
   onActive: (i: number) => void
-  onOpen: (id: string) => void
 }
 
 const last = cards.length - 1
@@ -23,9 +23,21 @@ const GLIDE_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
 const GLIDE = `transform 460ms ${GLIDE_EASE}, opacity 300ms ease`
 const SHADE_GLIDE = `opacity 460ms ${GLIDE_EASE}`
 
-const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-let reduceMotion = motionQuery.matches
-motionQuery.addEventListener('change', (e) => (reduceMotion = e.matches))
+// The page is also rendered at build time, where there's no window.
+const motionQuery = typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)')
+let reduceMotion = motionQuery?.matches ?? false
+motionQuery?.addEventListener('change', (e) => (reduceMotion = e.matches))
+
+/** Where a panel sits at distance d from the front. Perspective grows with the panel so big panels turn as gently as small ones. */
+function transformAt(d: number, w: number) {
+  const ad = Math.abs(d)
+  const side = Math.sign(d)
+  const t = Math.min(ad, 1)
+  const x = side * (t * w * 0.58 + Math.max(ad - 1, 0) * w * 0.24)
+  const z = -w * 0.55 * t
+  const r = -side * 70 * t
+  return `translateX(${x - w / 2}px) perspective(${Math.round(w * 3.6)}px) translateZ(${z}px) rotateY(${r}deg)`
+}
 
 /** How far a drag or trackpad swipe moves to turn one panel. */
 const pitch = (w: number) => w * 0.55
@@ -39,13 +51,8 @@ function place(li: HTMLElement, shade: HTMLElement | null, d: number, w: number,
   set(li, 'transition', animate ? GLIDE : 'none')
   if (shade) set(shade, 'transition', animate ? SHADE_GLIDE : 'none')
   const ad = Math.abs(d)
-  const side = Math.sign(d)
   const t = Math.min(ad, 1)
-  const x = side * (t * w * 0.58 + Math.max(ad - 1, 0) * w * 0.24)
-  const z = -w * 0.55 * t
-  const r = -side * 70 * t
-  // Perspective grows with the panel so big panels turn as gently as small ones.
-  li.style.transform = `translateX(${x - w / 2}px) perspective(${Math.round(w * 3.6)}px) translateZ(${z}px) rotateY(${r}deg)`
+  li.style.transform = transformAt(d, w)
   // Only touch the rest when it actually changes; rewriting the same value still costs a style pass.
   set(li, 'zIndex', String(100 - Math.round(ad * 10)))
   set(li, 'opacity', ad > 4.2 ? '0' : '1')
@@ -58,11 +65,17 @@ function place(li: HTMLElement, shade: HTMLElement | null, d: number, w: number,
 }
 
 /** Home view: name block, then every section as an album panel in a 3D carousel. */
-export function Shelf({ active, onActive, onOpen }: Props) {
+export function Shelf({ active, onActive }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const hero = useRef<HTMLDivElement>(null)
-  /** Panel width, and whether panels are landscape (wide screens) or portrait (phones). */
-  const [{ w, h, wide }, setSize] = useState({ w: 300, h: 375, wide: false })
+  /**
+   * Panel width, and whether panels are landscape (wide screens) or portrait (phones).
+   * `measured` stays false until the real size is known: the prebuilt page can't know the screen, so the carousel
+   * stays invisible until then rather than jumping from a guessed size (with JavaScript off, a noscript style shows it).
+   */
+  const [{ w, h, wide, measured }, setSize] = useState({ w: 300, h: 375, wide: false, measured: false })
+  /** First-render positions, so the prebuilt page already shows the panels fanned out. Never changes, so React never rewrites what place() set. */
+  const [firstPlace] = useState(() => cards.map((_, i) => ({ transform: transformAt(i - active, 300), zIndex: 100 - Math.abs(i - active) * 10 })))
 
   // Scroll position; whole numbers are resting positions.
   // Glides (keys, clicks, wheel notches, snapping) hand each cover its destination once and let the GPU animate it.
@@ -124,7 +137,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
       nw = Math.min(nw, room / lo)
       nw = Math.round(Math.max(200, nw))
       const nh = Math.round(Math.max(nw * lo, Math.min(room, nw * hi)))
-      setSize((prev) => (prev.w === nw && prev.h === nh && prev.wide === isWide ? prev : { w: nw, h: nh, wide: isWide }))
+      setSize((prev) => (prev.measured && prev.w === nw && prev.h === nh && prev.wide === isWide ? prev : { w: nw, h: nh, wide: isWide, measured: true }))
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -209,6 +222,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
 
   // The label follows the live position, so it stays accurate mid-scroll.
   const current = cards[nearest]
+  const step = (dir: -1 | 1) => settle(clamp(active + dir))
 
   return (
     <div>
@@ -216,6 +230,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
         <ProfileHero />
       </div>
 
+      <div data-shelf className={measured ? '' : 'invisible'}>
       <section aria-label="Sections" className="pb-8">
         <div
           ref={stage}
@@ -237,13 +252,18 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                     items.current[i] = el
                   }}
                   className="absolute left-1/2 top-0 will-change-transform [backface-visibility:hidden] [contain:layout_style]"
-                  style={{ width: w }}
+                  style={{ width: w, ...firstPlace[i] }}
                 >
-                  <button
-                    type="button"
+                  {/* Every panel is a real link to its section; a click on a side panel turns it to the front instead. */}
+                  <Link
+                    to={`/${card.id}/`}
                     tabIndex={front ? 0 : -1}
-                    onClick={() => (front ? onOpen(card.id) : onActive(i))}
-                    aria-label={front ? `Open ${card.label}` : `Show ${card.label}`}
+                    onClick={(e) => {
+                      if (!front) {
+                        e.preventDefault()
+                        onActive(i)
+                      }
+                    }}
                     aria-keyshortcuts={String(i + 1)}
                     className={`relative block w-full rounded-[16px] text-left ${front ? 'hover:[&>.panel]:-translate-y-1' : ''}`}
                     style={{ height: h }}
@@ -257,7 +277,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                       }}
                       className="pointer-events-none absolute inset-0 rounded-[16px] bg-black opacity-0 will-change-[opacity]"
                     />
-                  </button>
+                  </Link>
                 </li>
               )
             })}
@@ -269,22 +289,45 @@ export function Shelf({ active, onActive, onOpen }: Props) {
           className={`relative z-10 mx-auto -mt-7 flex max-w-full gap-3 ${wide ? 'items-center justify-between' : 'flex-col items-center'}`}
           style={{ width: w }}
         >
-          <p
-            aria-hidden
-            className={`flex items-center gap-2 whitespace-nowrap text-[12px] text-zinc-400 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
-          >
-            <svg viewBox="0 0 10 10" className="size-2"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            Drag or swipe to browse
-            <svg viewBox="0 0 10 10" className="size-2"><path d="M3.5 1.5 7 5 3.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </p>
+          {/* Previous and next keys, so the panels never need a drag or swipe. */}
+          <div className="js-only flex items-center gap-2">
+            <StepKey dir={-1} label="Previous section" disabled={active === 0} onClick={() => step(-1)} />
+            <StepKey dir={1} label="Next section" disabled={active === last} onClick={() => step(1)} />
+            <p
+              aria-hidden
+              className={`ml-1 whitespace-nowrap text-[12px] text-zinc-600 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
+            >
+              Drag or swipe to browse
+            </p>
+          </div>
 
-          <button type="button" onClick={() => onOpen(current.id)} className={`btn-ink inline-flex h-8 shrink-0 items-center rounded-[6px] px-4 text-[13px] font-medium lg:h-10 lg:px-5 lg:text-[15px] ${wide ? 'ml-auto' : ''}`}>
+          <Link
+            to={`/${current.id}/`}
+            className={`hit btn-ink inline-flex h-8 shrink-0 items-center rounded-[6px] px-4 text-[13px] font-medium lg:h-10 lg:px-5 lg:text-[15px] ${wide ? 'ml-auto' : ''}`}
+          >
             Open {current.label}
-          </button>
+          </Link>
         </div>
       </section>
 
       <PhoneBio />
+      </div>
     </div>
+  )
+}
+
+function StepKey({ dir, label, disabled, onClick }: { dir: -1 | 1; label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="hit key inline-flex size-8 items-center justify-center rounded-full disabled:opacity-40 lg:size-9"
+    >
+      <svg viewBox="0 0 10 10" aria-hidden className="size-2.5">
+        <path d={dir < 0 ? 'M6.5 1.5 3 5l3.5 3.5' : 'M3.5 1.5 7 5 3.5 8.5'} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
   )
 }

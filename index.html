@@ -3,147 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- page-meta: the build replaces everything down to /page-meta with each page's own title, description and share tags. -->
     <title>Lukas Derasmo</title>
-    <meta name="description" content="Lukas Derasmo. National Security at Vanderbilt. Incoming Intelligence Launch Intern at CrowdStrike. Threat research, geopolitics, cyber and financial crime." />
+    <meta name="description" content="Lukas Derasmo. National Security at Vanderbilt. Incoming Intelligence Launch Intern at CrowdStrike." />
+    <link rel="canonical" href="https://lukasderasmo.com/" />
     <meta property="og:title" content="Lukas Derasmo" />
     <meta property="og:description" content="Studying how bad actors exploit digital, financial, and information systems." />
-    <meta property="og:url" content="https://lukasderasmo.com" />
+    <meta property="og:url" content="https://lukasderasmo.com/" />
     <meta property="og:type" content="website" />
+    <meta name="twitter:title" content="Lukas Derasmo" />
+    <meta name="twitter:description" content="Studying how bad actors exploit digital, financial, and information systems." />
+    <!-- /page-meta -->
+    <meta property="og:site_name" content="Lukas Derasmo" />
+    <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#e8e6e1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!--
-      Loading skeleton. Plain inline CSS so it paints before the stylesheet or any script arrives.
-      It mirrors the real window, a soft light sweeps across it, and main.tsx fades it out once the site renders.
-    -->
+    <link rel="alternate" type="application/rss+xml" title="Lukas Derasmo: Writing" href="/rss.xml" />
     <style>
+      /* Paints the backdrop before the stylesheet arrives. */
       html, body { height: 100%; margin: 0; }
-      body {
-        overflow: hidden;
-        background: radial-gradient(1400px 800px at 50% -15%, #fbfaf8 0%, #e8e6e1 55%, #d3d0c9 100%) fixed;
-      }
-      #boot {
-        position: fixed; inset: 0; z-index: 9999;
-        display: flex; justify-content: center;
-        background: radial-gradient(1400px 800px at 50% -15%, #fbfaf8 0%, #e8e6e1 55%, #d3d0c9 100%) fixed;
-        transition: opacity 360ms ease;
-      }
-      #boot.done { opacity: 0; pointer-events: none; }
-      #boot.done .b { animation: none; }
-      .b-win {
-        display: flex; flex-direction: column; width: 100%; height: 100%; max-width: 1360px;
-        overflow: hidden; background: #f7f7f6;
-        box-shadow: 0 0 0 1px rgba(24,24,27,.2), 0 24px 60px -16px rgba(24,24,27,.4), 0 6px 16px rgba(24,24,27,.08);
-      }
-      .b-chrome {
-        flex: none;
-        background: linear-gradient(180deg, #fbfbfb 0%, #ececee 45%, #dededf 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(24,24,27,.16);
-      }
-      .b-title { height: 32px; display: flex; align-items: center; justify-content: center; }
-      .b-tool { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 12px; overflow: hidden; }
-      .b-segs { display: flex; flex: 1; min-width: 0; gap: 1px; overflow: hidden; }
-      .b-body { flex: 1; display: flex; min-height: 0; }
-      .b-side {
-        display: none; width: 260px; flex: none; padding: 16px; box-sizing: border-box;
-        background: linear-gradient(180deg, #f1f0ed 0%, #e7e5e1 100%);
-        box-shadow: inset -1px 0 0 rgba(24,24,27,.14);
-      }
-      .b-main { flex: 1; min-width: 0; padding: 32px 20px; box-sizing: border-box; background: linear-gradient(180deg, #e7e6e2 0%, #e2e1dd 100%); }
-      .b-strip { height: 24px; flex: none; background: linear-gradient(180deg, #ececee 0%, #e0e0e2 100%); box-shadow: inset 0 1px 0 rgba(24,24,27,.12); }
-
-      /* Placeholder shapes. One fixed gradient spans the whole screen, so a single soft light sweeps across every shape together. */
-      .b {
-        display: block; border-radius: 6px;
-        background: linear-gradient(100deg, #dcdbd7 0%, #dcdbd7 38%, #ebeae7 50%, #dcdbd7 62%, #dcdbd7 100%) fixed;
-        background-size: 250vw 100vh;
-        animation: b-sweep 2.2s ease-in-out infinite;
-      }
-      .b-light { background-image: linear-gradient(100deg, #e8e8ea 0%, #e8e8ea 38%, #f6f6f7 50%, #e8e8ea 62%, #e8e8ea 100%); }
-      @keyframes b-sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
-
-      /* Album panels: the front one centered, the next three turned away to the right, sized like the real carousel. */
-      .b-flow { position: relative; margin: 40px 0 64px; }
-      .b-tile { width: 72%; aspect-ratio: 4 / 5.2; border-radius: 16px; }
-      .b-tile.c { position: relative; margin: 0 auto; }
-      .b-tile.r1, .b-tile.r2, .b-tile.r3 { position: absolute; top: 0; left: 14%; }
-      .b-tile.r1 { transform: translateX(62%) perspective(1000px) translateZ(-155px) rotateY(-62deg); }
-      .b-tile.r2 { transform: translateX(88%) perspective(1000px) translateZ(-155px) rotateY(-62deg); }
-      .b-tile.r3 { transform: translateX(114%) perspective(1000px) translateZ(-155px) rotateY(-62deg); }
-
-      @media (min-width: 1024px) {
-        #boot { padding: 24px; box-sizing: border-box; zoom: 0.8; }
-        .b-win { border-radius: 10px; }
-        .b-side { display: block; }
-        .b-segs { visibility: hidden; }
-        .b-main { padding: 40px 32px; }
-        .b-flow { margin-top: 52px; }
-        .b-tile { width: 60%; aspect-ratio: 10 / 9; }
-        .b-tile.r1, .b-tile.r2, .b-tile.r3 { left: 20%; }
-        .b-tile.r1 { transform: translateX(62%) perspective(2400px) translateZ(-360px) rotateY(-62deg); }
-        .b-tile.r2 { transform: translateX(88%) perspective(2400px) translateZ(-360px) rotateY(-62deg); }
-        .b-tile.r3 { transform: translateX(114%) perspective(2400px) translateZ(-360px) rotateY(-62deg); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .b { animation: none; }
-        #boot { transition: none; }
-      }
-      .sr-loading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      body { overflow: hidden; background: radial-gradient(1400px 800px at 50% -15%, #fbfaf8 0%, #e8e6e1 55%, #d3d0c9 100%) fixed; }
     </style>
+    <noscript>
+      <style>
+        /* Without JavaScript: show the carousel at its built-in size, and every row's full text. */
+        [data-shelf] { visibility: visible; }
+        .track-closed { display: block; }
+        /* Controls that only work with JavaScript. */
+        .js-only { display: none !important; }
+      </style>
+    </noscript>
   </head>
   <body>
-    <div id="boot" aria-hidden="true">
-      <div class="b-win">
-        <div class="b-chrome">
-          <div class="b-title"><span class="b b-light" style="width: 120px; height: 10px"></span></div>
-          <div class="b-tool">
-            <div class="b-segs">
-              <span class="b b-light" style="width: 92px; height: 28px; flex: none"></span>
-              <span class="b b-light" style="width: 118px; height: 28px; flex: none"></span>
-              <span class="b b-light" style="width: 92px; height: 28px; flex: none"></span>
-              <span class="b b-light" style="width: 118px; height: 28px; flex: none"></span>
-              <span class="b b-light" style="width: 96px; height: 28px; flex: none"></span>
-              <span class="b b-light" style="width: 82px; height: 28px; flex: none"></span>
-              <span class="b b-light" style="width: 86px; height: 28px; flex: none"></span>
-            </div>
-            <span class="b" style="width: 76px; height: 28px; flex: none; background: #3f3f46; animation: none"></span>
-          </div>
-        </div>
-        <div class="b-body">
-          <div class="b-side">
-            <span class="b" style="width: 48px; height: 9px; margin: 8px 0 14px"></span>
-            <span class="b" style="width: 62%; height: 9px; margin-bottom: 8px"></span>
-            <span class="b" style="width: 84%; height: 11px; margin-bottom: 18px"></span>
-            <span class="b" style="width: 54%; height: 9px; margin-bottom: 8px"></span>
-            <span class="b" style="width: 72%; height: 11px; margin-bottom: 18px"></span>
-            <span class="b" style="width: 58%; height: 9px; margin-bottom: 8px"></span>
-            <span class="b" style="width: 90%; height: 11px; margin-bottom: 18px"></span>
-            <span class="b" style="width: 52px; height: 9px; margin: 26px 0 14px"></span>
-            <span class="b" style="width: 70%; height: 11px; margin-bottom: 14px"></span>
-            <span class="b" style="width: 60%; height: 11px; margin-bottom: 14px"></span>
-            <span class="b" style="width: 66%; height: 11px; margin-bottom: 14px"></span>
-            <span class="b" style="width: 56%; height: 11px"></span>
-          </div>
-          <div class="b-main">
-            <span class="b" style="width: min(420px, 78%); height: 46px; border-radius: 8px"></span>
-            <span class="b" style="width: min(360px, 70%); height: 13px; margin-top: 22px"></span>
-            <span class="b" style="width: min(260px, 52%); height: 13px; margin-top: 10px"></span>
-            <div class="b-flow">
-              <span class="b b-tile r3"></span>
-              <span class="b b-tile r2"></span>
-              <span class="b b-tile r1"></span>
-              <span class="b b-tile c"></span>
-            </div>
-          </div>
-        </div>
-        <div class="b-strip"></div>
-      </div>
-    </div>
-    <div id="root"><p class="sr-loading" role="status">Loading</p></div>
-    <noscript>
-      <p style="position: fixed; inset: auto 0 40px; z-index: 10000; text-align: center; font: 15px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #27272a">
-        This site needs JavaScript. Reach Lukas Derasmo at lukas.derasmo@vanderbilt.edu.
-      </p>
-    </noscript>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
