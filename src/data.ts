@@ -23,13 +23,20 @@ export const profile = {
   email: 'lukas.derasmo@vanderbilt.edu',
   linkedin: 'https://www.linkedin.com/in/lukas-derasmo',
   linkedinLabel: 'linkedin.com/in/lukas-derasmo',
+  /**
+   * Fill these in to show the links; while empty they stay hidden, so nothing on the site links nowhere.
+   * resume: the file name of a PDF you put in the public/ folder, written with a slash, e.g. '/Lukas-Derasmo-Resume.pdf'.
+   * github: your full profile address, e.g. 'https://github.com/your-name'.
+   */
+  resume: '',
+  github: '',
   /** Bio: the degree as a heading, then plain sentences. */
   degree: 'National Security at Vanderbilt',
   minors: 'Minors in Data Science and Economics',
   year: 'Class of 2029',
   about: [
     'Incoming Intelligence Launch Intern at CrowdStrike for Summer 2027.',
-    'Based in Nashville, TN and Port Washington, NY.',
+    'Based in Nashville, TN.',
     'When I’m not working, I’m running, playing golf, listening to hip-hop or following the markets.',
   ],
 }

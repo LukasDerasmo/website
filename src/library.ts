@@ -1,6 +1,6 @@
 import { education, sections, type Section } from './data'
 
-export type CardKind = 'entries' | 'education' | 'toolkit' | 'contact'
+export type CardKind = 'entries' | 'writing' | 'education' | 'toolkit' | 'contact'
 
 /** One album panel on the home carousel. Each opens to its own list. */
 export interface Card {
@@ -10,8 +10,13 @@ export interface Card {
   section?: Section
 }
 
+const entryCards: Card[] = sections.map((s) => ({ id: s.id, label: s.label, kind: 'entries' as const, section: s }))
+
+/** Writing sits right after Projects. */
 export const cards: Card[] = [
-  ...sections.map((s) => ({ id: s.id, label: s.label, kind: 'entries' as const, section: s })),
+  entryCards[0],
+  { id: 'writing', label: 'Writing', kind: 'writing' },
+  ...entryCards.slice(1),
   { id: 'education', label: 'Education', kind: 'education' },
   { id: 'toolkit', label: 'Toolkit', kind: 'toolkit' },
   { id: 'contact', label: 'Contact', kind: 'contact' },
