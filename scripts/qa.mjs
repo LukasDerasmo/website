@@ -25,7 +25,8 @@ const VIEWPORTS = [
   { name: 'phone-320', width: 320, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ]
 
-const CARDS = ['projects', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
+const CARDS = ['projects', 'writing', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
+const key = (id) => String(CARDS.indexOf(id) + 1)
 const title = (id) => id[0].toUpperCase() + id.slice(1)
 const FIRST = title(CARDS[0])
 const SECOND = title(CARDS[1])
@@ -95,14 +96,18 @@ async function overlappingText(page, rootSelector) {
   }, rootSelector)
 }
 
-/** Interactive elements smaller than 24x24 CSS px (WCAG 2.2 minimum target size). */
+/** Tap targets under 44x44 CSS px on touch screens. A `.hit` control's tap area is grown to 44 by a pseudo-element. */
 async function smallTargets(page) {
   return page.evaluate(() =>
     [...document.querySelectorAll('button, a[href], input')]
       .filter((el) => !el.closest('[aria-hidden="true"]') && el.getAttribute('tabindex') !== '-1')
-      .map((el) => ({ el, r: el.getBoundingClientRect() }))
+      .map((el) => {
+        const b = el.getBoundingClientRect()
+        const grow = el.classList.contains('hit') && matchMedia('(pointer: coarse)').matches
+        return { el, r: { width: grow ? Math.max(44, b.width) : b.width, height: grow ? Math.max(44, b.height) : b.height, top: b.top, bottom: b.bottom } }
+      })
       .filter(({ r }) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)
-      .filter(({ r }) => r.width < 24 || r.height < 24)
+      .filter(({ r }) => r.width < 44 || r.height < 44)
       .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
   )
 }
@@ -119,7 +124,7 @@ async function horizontalOverflow(page) {
 
 async function currentView(page) {
   return page.evaluate(() => ({
-    hash: location.hash,
+    path: location.pathname + location.hash,
     h1: [...document.querySelectorAll('main h1')].map((h) => h.textContent.trim()),
     status: document.querySelector('.strip')?.textContent.trim() ?? '',
   }))
@@ -140,14 +145,14 @@ async function runViewport(browser, vp) {
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
   await sleep(300)
   await shot('shelf')
-  const covers = await page.$$eval('section[aria-label="Sections"] li > button', (b) => b.length)
+  const covers = await page.$$eval('section[aria-label="Sections"] li > a', (b) => b.length)
   if (covers !== CARDS.length) fail(vp.name, `shelf shows ${covers} panels, expected ${CARDS.length}`)
   for (const msg of await horizontalOverflow(page)) fail(vp.name, `shelf: ${msg}`)
   for (const msg of await overlappingText(page, 'aside')) fail(vp.name, `sidebar text overlap: ${msg}`)
   for (const msg of await overlappingText(page, 'header, .chrome')) fail(vp.name, `toolbar text overlap: ${msg}`)
 
   // Front label matches the front cover; arrow key moves both.
-  const label = () => page.$eval('section[aria-label="Sections"] button:not(li button)', (b) => b.textContent.trim().replace(/^Open /, ''))
+  const label = () => page.$eval('section[aria-label="Sections"] a:not(li a)', (b) => b.textContent.trim().replace(/^Open /, ''))
   if ((await label()) !== FIRST) fail(vp.name, `front label is "${await label()}", expected ${FIRST}`)
   await page.keyboard.press('ArrowRight')
   await sleep(900)
@@ -168,16 +173,22 @@ async function runViewport(browser, vp) {
   }
 
   // Clicking a side cover brings it forward; clicking the front cover opens it.
-  const side = await page.$(`button[aria-label="Show ${SECOND}"]`)
+  const side = await page.$(`section[aria-label="Sections"] li:nth-child(2) > a`)
   if (side) {
     await side.click()
     await sleep(900)
     if ((await label()) !== SECOND) fail(vp.name, `clicking the ${SECOND} cover did not bring it forward`)
-    await (await page.$(`button[aria-label="Open ${SECOND}"]`))?.click()
+    await side.click()
     await sleep(300)
     const v = await currentView(page)
-    if (v.hash !== `#${CARDS[1]}`) fail(vp.name, `clicking the front cover opened ${v.hash || 'nothing'}, expected #${CARDS[1]}`)
-  } else fail(vp.name, `no "Show ${SECOND}" cover button`)
+    if (v.path !== `/${CARDS[1]}/`) fail(vp.name, `clicking the front cover opened ${v.path || 'nothing'}, expected /${CARDS[1]}/`)
+  } else fail(vp.name, `no ${SECOND} cover link`)
+
+  // The previous and next keys move the carousel too.
+  await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
+  await page.click('button[aria-label="Next section"]')
+  await sleep(900)
+  if ((await label()) !== SECOND) fail(vp.name, `the Next section key did not advance (label "${await label()}")`)
 
   // Only the front panel's drawing moves; the rest hold still.
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
@@ -185,10 +196,12 @@ async function runViewport(browser, vp) {
   const live = await page.$$eval('section[aria-label="Sections"] li .panel', (els) => els.filter((e) => !e.hasAttribute('data-still')).length)
   if (live !== 1) fail(vp.name, `expected exactly one animating panel, got ${live}`)
 
-  // Old links to the merged sections land on Projects.
-  await page.goto(BASE + '/#investigations', { waitUntil: 'networkidle0' })
-  await sleep(300)
-  if ((await currentView(page)).hash !== '#projects') fail(vp.name, `#investigations did not redirect to #projects`)
+  // Old links (hash links, and the merged sections) land on Projects' own address.
+  for (const old of ['/#investigations', '/#projects', '/investigations/']) {
+    await page.goto(BASE + old, { waitUntil: 'networkidle0' })
+    await sleep(300)
+    if ((await currentView(page)).path !== '/projects/') fail(vp.name, `${old} did not redirect to /projects/`)
+  }
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
   await sleep(300)
 
@@ -197,7 +210,7 @@ async function runViewport(browser, vp) {
     await page.keyboard.press(String(i + 1))
     await sleep(250)
     const v = await currentView(page)
-    if (v.hash !== `#${id}`) fail(vp.name, `key ${i + 1} opened ${v.hash}, expected #${id}`)
+    if (v.path !== `/${id}/`) fail(vp.name, `key ${i + 1} opened ${v.path}, expected /${id}/`)
     if (v.h1.length !== 1) fail(vp.name, `#${id}: ${v.h1.length} h1 headings`)
 
     // Open every expandable row by clicking it.
@@ -206,7 +219,7 @@ async function runViewport(browser, vp) {
       await r.click()
       await sleep(40)
     }
-    const panels = await page.$$eval('main [role="region"]', (p) => p.length)
+    const panels = await page.$$eval('main [role="region"]:not(.track-closed)', (p) => p.length)
     if (panels !== rows.length) fail(vp.name, `#${id}: ${rows.length} rows but ${panels} opened`)
     await page.$eval('main', (m) => m.scrollTo(0, 0))
     await sleep(100)
@@ -218,13 +231,13 @@ async function runViewport(browser, vp) {
       await page.keyboard.press('x')
       await page.keyboard.press('x')
       await sleep(80)
-      const left = await page.$$eval('main [role="region"]', (p) => p.length)
+      const left = await page.$$eval('main [role="region"]:not(.track-closed)', (p) => p.length)
       if (left !== 0 && left !== rows.length) fail(vp.name, `#${id}: x toggled to ${left} open rows`)
     }
   }
 
   // ---- Contact links ----
-  await page.keyboard.press('7')
+  await page.keyboard.press(key('contact'))
   await sleep(200)
   const links = await page.$$eval('main a', (as) => as.map((a) => ({ text: a.textContent.trim(), href: a.href, target: a.target })))
   if (!links.some((l) => l.href === 'mailto:lukas.derasmo@vanderbilt.edu')) fail(vp.name, 'contact: no mailto link')
@@ -235,33 +248,46 @@ async function runViewport(browser, vp) {
   // ---- Going back: 0, Escape, browser back ----
   await page.keyboard.press('0')
   await sleep(200)
-  if ((await currentView(page)).hash !== '') fail(vp.name, 'key 0 did not return to the shelf')
+  if ((await currentView(page)).path !== '/') fail(vp.name, 'key 0 did not return to the shelf')
   await page.keyboard.press('3')
   await sleep(150)
   await page.keyboard.press('Escape')
   await sleep(150)
-  if ((await currentView(page)).hash !== '') fail(vp.name, 'Escape did not return to the shelf')
+  if ((await currentView(page)).path !== '/') fail(vp.name, 'Escape did not return to the shelf')
   await page.keyboard.press('2')
   await sleep(150)
   await page.goBack()
   await sleep(250)
-  if ((await currentView(page)).hash !== '') fail(vp.name, 'browser back did not return to the shelf')
+  if ((await currentView(page)).path !== '/') fail(vp.name, 'browser back did not return to the shelf')
+  await page.goForward()
+  await sleep(250)
+  if ((await currentView(page)).path !== `/${CARDS[1]}/`) fail(vp.name, 'browser forward did not return to the section')
 
   // Back button in the album view.
   await page.keyboard.press('5')
   await sleep(150)
   const back = (
-    await page.evaluateHandle(() => [...document.querySelectorAll('button[aria-keyshortcuts="Escape"]')].find((b) => b.offsetParent) ?? null)
+    await page.evaluateHandle(() => [...document.querySelectorAll('a[aria-keyshortcuts="Escape"]')].find((b) => b.offsetParent) ?? null)
   ).asElement()
   if (!back) fail(vp.name, 'no visible Sections back button')
   await back?.click()
   await sleep(200)
-  if ((await currentView(page)).hash !== '') fail(vp.name, 'the Sections back button did not return to the shelf')
+  if ((await currentView(page)).path !== '/') fail(vp.name, 'the Sections back button did not return to the shelf')
 
   // Deep link straight to a card.
   await page.goto(BASE + '/#research', { waitUntil: 'networkidle0' })
   await sleep(200)
-  { const v = await currentView(page); if (!v.h1.includes('Projects') || v.hash !== '#projects') fail(vp.name, 'old link /#research did not land on Projects') }
+  { const v = await currentView(page); if (!v.h1.includes('Projects') || v.path !== '/projects/') fail(vp.name, 'old link /#research did not land on Projects') }
+
+  // Cold loads of every page's own address.
+  for (const id of CARDS) {
+    await page.goto(`${BASE}/${id}/`, { waitUntil: 'networkidle0' })
+    const v = await currentView(page)
+    if (v.path !== `/${id}/` || v.h1.length !== 1) fail(vp.name, `cold load of /${id}/ shows ${v.path} with ${v.h1.length} h1`)
+  }
+  // An address that isn't a page shows the not-found page.
+  await page.goto(`${BASE}/no-such-page/`, { waitUntil: 'networkidle0' })
+  if (!(await currentView(page)).h1.includes('Page not found')) fail(vp.name, '/no-such-page/ did not show the not-found page')
 
   // ---- Section menu: the toolbar strip on narrow screens, the sidebar on desktop ----
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
@@ -281,8 +307,8 @@ async function runViewport(browser, vp) {
   for (const id of desktop ? CARDS : CARDS.filter((c) => c !== 'contact')) {
     const name = title(id)
     const btn = desktop
-      ? (await page.evaluateHandle((n) => [...document.querySelectorAll('aside button')].find((b) => b.textContent.trim().endsWith(n)) ?? null, name)).asElement()
-      : await page.$(`nav[aria-label="Sections"] button[title^="${name}"]`)
+      ? (await page.evaluateHandle((n) => [...document.querySelectorAll('aside a')].find((b) => b.textContent.trim().endsWith(n)) ?? null, name)).asElement()
+      : await page.$(`nav[aria-label="Sections"] a[title^="${name}"]`)
     if (!btn) {
       fail(vp.name, `${menu} has no button for ${id}`)
       continue
@@ -290,26 +316,29 @@ async function runViewport(browser, vp) {
     await btn.evaluate((b) => b.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
     await btn.click()
     await sleep(150)
-    if ((await currentView(page)).hash !== `#${id}`) fail(vp.name, `${menu} button for ${id} did not open it`)
+    if ((await currentView(page)).path !== `/${id}/`) fail(vp.name, `${menu} link for ${id} did not open it`)
   }
   // Top-right Contact key.
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
-  await page.click('button[aria-keyshortcuts="c"]')
+  await page.click('a[aria-keyshortcuts="c"]')
   await sleep(150)
-  if ((await currentView(page)).hash !== '#contact') fail(vp.name, 'top-right Contact button did not open Contact')
+  if ((await currentView(page)).path !== '/contact/') fail(vp.name, 'top-right Contact button did not open Contact')
 
   // ---- Tap targets on touch screens ----
   if (vp.hasTouch) {
-    await page.goto(BASE + '/#investigations', { waitUntil: 'networkidle0' })
-    for (const t of await smallTargets(page)) warn(vp.name, `small tap target: ${t}`)
+    for (const path of ['/', '/projects/', '/contact/']) {
+      await page.goto(BASE + path, { waitUntil: 'networkidle0' })
+      await sleep(200)
+      for (const t of await smallTargets(page)) fail(vp.name, `${path} tap target under 44px: ${t}`)
+    }
   }
 
   // ---- Accessibility basics ----
   const a11y = await page.evaluate(() => {
     const out = []
-    for (const b of document.querySelectorAll('button')) {
+    for (const b of document.querySelectorAll('button, a[href]')) {
       if (b.closest('[aria-hidden="true"]')) continue
-      if (!(b.textContent.trim() || b.getAttribute('aria-label'))) out.push('button with no name')
+      if (!(b.textContent.trim() || b.getAttribute('aria-label'))) out.push(`${b.tagName.toLowerCase()} with no name`)
     }
     const ids = [...document.querySelectorAll('[id]')].map((e) => e.id)
     const dupes = ids.filter((id, i) => ids.indexOf(id) !== i)
