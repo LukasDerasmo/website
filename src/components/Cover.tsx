@@ -30,19 +30,17 @@ function Layer({ className = '', style, children }: { className?: string; style?
 
 /**
  * A moving part: a small SVG centered on grid point (x, y), sized in units of the drawing box (one grid unit is 1/3 cqw).
- * It gets its own small GPU layer and moves by transform or opacity only, so nothing repaints.
+ * The animation runs on a plain HTML wrapper, not the SVG: Chrome only hands animations to the GPU for HTML elements,
+ * so an animated <svg> would tick on the main thread every frame.
  */
 function Mark({ x = 0, y = 0, size, className, children }: { x?: number; y?: number; size: number; className: string; children: ReactNode }) {
   const u = (n: number) => `${(n / 3).toFixed(3)}cqw`
   return (
-    <svg
-      viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}
-      aria-hidden
-      className={`m-mark ${className}`}
-      style={{ left: u(x - size / 2), top: u(y - size / 2), width: u(size), height: u(size) }}
-    >
-      {children}
-    </svg>
+    <span aria-hidden className={`m-mark ${className}`} style={{ left: u(x - size / 2), top: u(y - size / 2), width: u(size), height: u(size) }}>
+      <svg viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`} className="block size-full overflow-visible">
+        {children}
+      </svg>
+    </span>
   )
 }
 

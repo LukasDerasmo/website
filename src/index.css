@@ -297,7 +297,7 @@
   }
   .m-mark {
     position: absolute;
-    overflow: visible;
+    display: block;
   }
   .m-trace { transform: translate(13.33cqw, 53.33cqw); animation: m-trace 10s ease-in-out infinite; }
   .m-timeline { transform: translate(10cqw, 50cqw); animation: m-timeline 12s ease-in-out infinite; }
