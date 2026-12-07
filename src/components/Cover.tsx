@@ -17,7 +17,7 @@ interface Look {
 const ink: Look = { bg: '#1c1b19', ink: '#f6f4f0', num: '#a3e635', accent: '#a3e635', line: 'rgba(246, 244, 240, 0.42)' }
 const paper: Look = { bg: '#f6f4f0', ink: '#1c1b19', num: '#4d7c0f', accent: '#5b9a0c', line: 'rgba(28, 27, 25, 0.38)' }
 const stone: Look = { bg: '#cfcac1', ink: '#1c1b19', num: '#3f6212', accent: '#4d7c0f', line: 'rgba(28, 27, 25, 0.42)' }
-const looks: Record<string, Look> = { projects: ink, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
+const looks: Record<string, Look> = { projects: ink, writing: stone, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
 
 /** The still part of a drawing: a full-size SVG on a shared 300 x 300 grid. */
 function Layer({ className = '', style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
@@ -29,17 +29,26 @@ function Layer({ className = '', style, children }: { className?: string; style?
 }
 
 /**
- * A moving part: a small SVG centered on grid point (x, y), sized in units of the drawing box (one grid unit is 1/3 cqw).
+ * A moving part: a small SVG centered on grid point (x, y), `size` grid units across (or w by h), where one grid unit is 1/3 cqw.
  * The animation runs on a plain HTML wrapper, not the SVG: Chrome only hands animations to the GPU for HTML elements,
  * so an animated <svg> would tick on the main thread every frame.
  */
-function Mark({ x = 0, y = 0, size, className, children }: { x?: number; y?: number; size: number; className: string; children: ReactNode }) {
+function Mark({ x = 0, y = 0, size, h = size, className, children }: { x?: number; y?: number; size: number; h?: number; className: string; children: ReactNode }) {
   const u = (n: number) => `${(n / 3).toFixed(3)}cqw`
   return (
-    <span aria-hidden className={`m-mark ${className}`} style={{ left: u(x - size / 2), top: u(y - size / 2), width: u(size), height: u(size) }}>
-      <svg viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`} className="block size-full overflow-visible">
+    <span aria-hidden className={`m-mark ${className}`} style={{ left: u(x - size / 2), top: u(y - h / 2), width: u(size), height: u(h) }}>
+      <svg viewBox={`${-size / 2} ${-h / 2} ${size} ${h}`} className="block size-full overflow-visible">
         {children}
       </svg>
+    </span>
+  )
+}
+
+/** A full-size layer that fades in as one piece, on the same HTML wrapper as a Mark. */
+function Reveal({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <span aria-hidden className={`m-mark inset-0 ${className}`}>
+      {children}
     </span>
   )
 }
@@ -67,15 +76,55 @@ function Graph({ nodes, edges, ring = [] }: { nodes: Record<string, Pt>; edges: 
   )
 }
 
-/** Projects: money hopping wallet to wallet through a small transaction graph. */
-function Trace() {
-  const nodes: Record<string, Pt> = {
-    a: [40, 160], b: [95, 95], c: [150, 140], d: [205, 80], e: [260, 130], f: [95, 215], g: [165, 225], h: [225, 195],
-  }
+/**
+ * Projects: the Solv Protocol exploit's proceeds, traced from the exploit wallet across 8 wallets into Tornado Cash.
+ * The money splits as it goes, four streams arrive at the mixer, and the traced path lights up.
+ */
+const solv: Record<string, Pt> = {
+  w1: [30, 150], w2: [80, 150], w3: [130, 100], w4: [130, 200],
+  w5: [185, 60], w6: [185, 125], w7: [185, 175], w8: [185, 240], tc: [258, 150],
+}
+const solvEdges = ['w1-w2', 'w2-w3', 'w2-w4', 'w3-w5', 'w3-w6', 'w4-w7', 'w4-w8', 'w5-tc', 'w6-tc', 'w7-tc', 'w8-tc']
+
+function SolvTrace() {
   return (
     <>
-      <Graph nodes={nodes} edges={['a-b', 'a-f', 'b-c', 'b-d', 'c-d', 'c-g', 'f-g', 'g-h', 'd-e', 'h-e']} ring={['e']} />
-      <Dot className="m-trace" />
+      <Graph nodes={solv} edges={solvEdges} ring={['tc']} />
+      <Reveal className="m-solv-lit">
+        <Layer className="text-[var(--m-accent)]" style={{ strokeWidth: 1.75 }}>
+          {solvEdges.map((e) => e.split('-')).map(([p, q]) => (
+            <line key={p + q} x1={solv[p][0]} y1={solv[p][1]} x2={solv[q][0]} y2={solv[q][1]} />
+          ))}
+          <circle cx={solv.tc[0]} cy={solv.tc[1]} r="4.5" fill="var(--m-accent)" stroke="none" />
+        </Layer>
+      </Reveal>
+      {/* The label sits on a halo of the panel color, so lines behind it don't cut through the letters. */}
+      <Layer className="m-label">
+        <text x={solv.tc[0]} y={solv.tc[1] + 30} textAnchor="middle" fontSize="11" fill="currentColor" stroke="var(--m-bg)" strokeWidth="5" paintOrder="stroke">
+          Tornado Cash
+        </text>
+      </Layer>
+      {[1, 2, 3, 4].map((n) => (
+        <Dot key={n} className={`m-solv m-solv-${n}`} />
+      ))}
+    </>
+  )
+}
+
+/** Writing: a page of text, with one line highlighted. */
+function Page() {
+  const lines: [number, number][] = [[85, 205], [110, 190], [135, 205], [160, 170], [185, 205], [210, 185]]
+  return (
+    <>
+      <Layer className="text-[var(--m-line)]">
+        <rect x="75" y="45" width="150" height="210" rx="6" fill="var(--m-bg)" />
+        {lines.map(([y, end]) => (
+          <line key={y} x1="95" y1={y} x2={end} y2={y} />
+        ))}
+      </Layer>
+      <Mark x={150} y={135} size={110} h={9} className="m-highlight">
+        <rect x="-55" y="-4.5" width="110" height="9" rx="2" fill="var(--m-accent)" opacity="0.85" />
+      </Mark>
     </>
   )
 }
@@ -164,7 +213,8 @@ function Message() {
 }
 
 const drawings: Record<string, () => ReactNode> = {
-  projects: Trace,
+  projects: SolvTrace,
+  writing: Page,
   upcoming: Timeline,
   organizations: Groups,
   education: Semesters,
@@ -177,11 +227,14 @@ interface CoverProps {
   index: number
   /** wide (landscape) and tall (portrait) are home-screen panels; sm is the small cover beside a section's title. */
   shape?: 'tall' | 'wide' | 'sm'
-  /** A panel turned to the side: its drawing holds still and its title, which would only show cut off, fades out. */
+  /** A panel turned to the side: its drawing rests on its last frame and its title, which would only show cut off, fades out. */
   still?: boolean
 }
 
-/** A flat album panel for one card: number, a small moving drawing and the title, each in its own zone. */
+/**
+ * A flat album panel for one card: number, a small drawing and the title, each in its own zone.
+ * The drawing plays once when the panel comes to the front (or a section opens), then rests on its last frame.
+ */
 export const Cover = memo(function Cover({ card, index, shape = 'tall', still = false }: CoverProps) {
   const look = looks[card.id]
   const Drawing = drawings[card.id]
@@ -189,7 +242,8 @@ export const Cover = memo(function Cover({ card, index, shape = 'tall', still = 
   const wide = shape === 'wide'
   return (
     <div
-      data-still={still || sm || undefined}
+      data-still={still || undefined}
+      data-sm={sm || undefined}
       className={`panel relative w-full [container-type:size] ${sm ? 'aspect-square rounded-[8px]' : 'h-full rounded-[16px]'}`}
       style={
         {
@@ -211,7 +265,7 @@ export const Cover = memo(function Cover({ card, index, shape = 'tall', still = 
 
       {!sm && (
         <>
-          <span className="absolute left-[5cqw] top-[5cqw] text-[max(12px,3cqw)] font-semibold leading-none tnum" style={{ color: look.num }}>
+          <span aria-hidden className="absolute left-[5cqw] top-[5cqw] text-[max(12px,3cqw)] font-semibold leading-none tnum" style={{ color: look.num }}>
             {pad2(index + 1)}
           </span>
           <p

@@ -280,9 +280,11 @@
 
 /* ---------- Panel drawings ---------- */
 /*
- * Still lines are full-size SVGs that never change. Moving parts (.m-mark) are small SVGs placed in cqw of the drawing box
- * and animated by transform or opacity only. Each keyframe set starts at the part's resting place, which is also its
- * style when not animating: on side panels, which drop their animations entirely, and for reduced motion.
+ * Still lines are full-size SVGs that never change. Moving parts (.m-mark) are HTML wrappers placed in cqw of the drawing
+ * box and animated by transform or opacity only, so the GPU runs them.
+ * Each drawing plays once, then rests. A part's own style is its LAST frame, so a panel that isn't playing (a side panel,
+ * reduced motion, a finished animation) shows the finished drawing, and nothing keeps running once it ends.
+ * Bringing a panel to the front removes data-still, which restarts its animations: re-selecting a panel replays it.
  */
 @layer components {
   .motif {
@@ -299,33 +301,50 @@
     position: absolute;
     display: block;
   }
-  .m-trace { transform: translate(13.33cqw, 53.33cqw); animation: m-trace 10s ease-in-out infinite; }
-  .m-timeline { transform: translate(10cqw, 50cqw); animation: m-timeline 12s ease-in-out infinite; }
-  .m-shuttle { transform: translate(35cqw, 50cqw); animation: m-shuttle 4s ease-in-out infinite alternate; }
-  .m-send { transform: translate(18.33cqw, 31.67cqw); animation: m-send 9s ease-in-out infinite; }
-  /* Longhands, not the shorthand: a shorthand with no name minifies to "animation: none". */
-  .m-fill { opacity: 0; animation-duration: 3.5s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-  /* The current semester's first course is already done, so it shows filled at rest. */
-  .m-fill-0 { opacity: 1; animation-name: m-fill-0; }
+
+  /* Projects: four streams reach Tornado Cash, then the whole traced path lights up. */
+  .m-solv { transform: translate(86cqw, 50cqw); opacity: 0; animation-duration: 5s; animation-timing-function: ease-in-out; }
+  .m-solv-1 { animation-name: m-solv-1; }
+  .m-solv-2 { animation-name: m-solv-2; }
+  .m-solv-3 { animation-name: m-solv-3; }
+  .m-solv-4 { animation-name: m-solv-4; }
+  .m-solv-lit { opacity: 1; animation: m-solv-lit 5s ease-out; }
+  /* Writing: one line gets highlighted, left to right. */
+  .m-highlight { transform-origin: 0 50%; animation: m-highlight 1.2s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  /* Upcoming: "now" stops at each date and ends on the last. */
+  .m-timeline { transform: translate(76.67cqw, 50cqw); animation: m-timeline 3.2s ease-in-out; }
+  /* Organizations: something passes from one group to the other. */
+  .m-shuttle { transform: translate(66.67cqw, 50cqw); animation: m-shuttle 1.6s ease-in-out; }
+  /* Contact: three messages arrive at the inbox, one after another; the last one stays. */
+  .m-send { transform: translate(78.33cqw, 46.67cqw); animation: m-send 4.2s ease-in-out; }
+  /* Education: the first course of the current semester is done; the other three fill in. */
+  .m-fill { animation-duration: 2.4s; animation-timing-function: ease-out; }
   .m-fill-1 { animation-name: m-fill-1; }
   .m-fill-2 { animation-name: m-fill-2; }
   .m-fill-3 { animation-name: m-fill-3; }
+  /* Toolkit: two faders move to new levels. */
   .m-fader-0 { transform: translateX(41cqw); }
   .m-fader-1 { transform: translateX(68cqw); }
-  .m-fader-2 { transform: translateX(30cqw); animation: m-fader-2 4.5s ease-in-out infinite alternate; }
+  .m-fader-2 { transform: translateX(70cqw); animation: m-fader-2 2.4s ease-in-out; }
   .m-fader-3 { transform: translateX(52cqw); }
-  .m-fader-4 { transform: translateX(78cqw); animation: m-fader-4 4.5s ease-in-out infinite alternate; }
+  .m-fader-4 { transform: translateX(40cqw); animation: m-fader-4 2.4s ease-in-out; }
 
-  /* The front drawing starts a beat after the carousel settles, so it never moves while the panels turn. */
+  /* A drawing starts a beat after the carousel settles, so it never moves while the panels turn.
+     Until then it shows its first frame ("backwards"); afterwards it drops back to its own style, the last frame. */
   .motif .m-mark {
     animation-delay: 0.6s;
-    animation-fill-mode: both;
+    animation-fill-mode: backwards;
+    animation-iteration-count: 1;
   }
   .motif .m-fader-4 {
-    animation-delay: 2s;
+    animation-delay: 0.9s;
   }
   [data-still] .m-mark {
     animation: none;
+  }
+  /* Labels inside a drawing are too small to read on the little cover beside a section title. */
+  [data-sm] .m-label {
+    display: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .m-mark {
@@ -334,52 +353,69 @@
   }
 }
 
-@keyframes m-trace {
-  0% { transform: translate(13.33cqw, 53.33cqw); opacity: 1; }
-  8%, 14% { transform: translate(31.67cqw, 31.67cqw); }
-  22%, 28% { transform: translate(50cqw, 46.67cqw); }
-  36%, 42% { transform: translate(55cqw, 75cqw); }
-  50%, 56% { transform: translate(75cqw, 65cqw); }
-  64%, 82% { transform: translate(86.67cqw, 43.33cqw); opacity: 1; }
-  88% { transform: translate(86.67cqw, 43.33cqw); opacity: 0; }
-  89% { transform: translate(13.33cqw, 53.33cqw); opacity: 0; }
-  96%, 100% { transform: translate(13.33cqw, 53.33cqw); opacity: 1; }
+/* Positions in cqw of the drawing box: grid point (x, y) on the 300 grid is (x / 3, y / 3).
+   Wallets: 1 (10, 50)  2 (26.67, 50)  3 (43.33, 33.33)  4 (43.33, 66.67)
+            5 (61.67, 20)  6 (61.67, 41.67)  7 (61.67, 58.33)  8 (61.67, 80)  Tornado Cash (86, 50) */
+@keyframes m-solv-1 {
+  0% { transform: translate(10cqw, 50cqw); opacity: 1; }
+  14% { transform: translate(26.67cqw, 50cqw); }
+  28% { transform: translate(43.33cqw, 33.33cqw); }
+  44% { transform: translate(61.67cqw, 20cqw); }
+  64% { transform: translate(86cqw, 50cqw); opacity: 1; }
+  72%, 100% { transform: translate(86cqw, 50cqw); opacity: 0; }
+}
+@keyframes m-solv-2 {
+  0%, 14% { transform: translate(26.67cqw, 50cqw); opacity: 0; }
+  14.5% { transform: translate(26.67cqw, 50cqw); opacity: 1; }
+  28% { transform: translate(43.33cqw, 66.67cqw); }
+  44% { transform: translate(61.67cqw, 58.33cqw); }
+  64% { transform: translate(86cqw, 50cqw); opacity: 1; }
+  72%, 100% { transform: translate(86cqw, 50cqw); opacity: 0; }
+}
+@keyframes m-solv-3 {
+  0%, 28% { transform: translate(43.33cqw, 33.33cqw); opacity: 0; }
+  28.5% { transform: translate(43.33cqw, 33.33cqw); opacity: 1; }
+  44% { transform: translate(61.67cqw, 41.67cqw); }
+  64% { transform: translate(86cqw, 50cqw); opacity: 1; }
+  72%, 100% { transform: translate(86cqw, 50cqw); opacity: 0; }
+}
+@keyframes m-solv-4 {
+  0%, 28% { transform: translate(43.33cqw, 66.67cqw); opacity: 0; }
+  28.5% { transform: translate(43.33cqw, 66.67cqw); opacity: 1; }
+  44% { transform: translate(61.67cqw, 80cqw); }
+  64% { transform: translate(86cqw, 50cqw); opacity: 1; }
+  72%, 100% { transform: translate(86cqw, 50cqw); opacity: 0; }
+}
+@keyframes m-solv-lit {
+  0%, 60% { opacity: 0; }
+}
+@keyframes m-highlight {
+  from { transform: scaleX(0); }
 }
 @keyframes m-timeline {
-  0% { transform: translate(10cqw, 50cqw); opacity: 1; }
-  18%, 28% { transform: translate(36.67cqw, 50cqw); }
-  44%, 54% { transform: translate(56.67cqw, 50cqw); }
-  70%, 80% { transform: translate(76.67cqw, 50cqw); opacity: 1; }
-  88% { transform: translate(90cqw, 50cqw); opacity: 0; }
-  89% { transform: translate(10cqw, 50cqw); opacity: 0; }
-  96%, 100% { transform: translate(10cqw, 50cqw); opacity: 1; }
+  0% { transform: translate(10cqw, 50cqw); }
+  22%, 32% { transform: translate(36.67cqw, 50cqw); }
+  56%, 66% { transform: translate(56.67cqw, 50cqw); }
 }
 @keyframes m-shuttle {
-  0%, 15% { transform: translate(35cqw, 50cqw); }
-  85%, 100% { transform: translate(66.67cqw, 50cqw); }
+  from { transform: translate(35cqw, 50cqw); }
 }
 @keyframes m-send {
   0%, 4% { transform: translate(18.33cqw, 31.67cqw); opacity: 1; }
-  22% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
-  27% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
-  28% { transform: translate(15cqw, 63.33cqw); opacity: 0; }
-  32%, 36% { transform: translate(15cqw, 63.33cqw); opacity: 1; }
-  54% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
-  59% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
-  60% { transform: translate(36.67cqw, 83.33cqw); opacity: 0; }
-  64%, 68% { transform: translate(36.67cqw, 83.33cqw); opacity: 1; }
-  86% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
-  91% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
-  92% { transform: translate(18.33cqw, 31.67cqw); opacity: 0; }
-  96%, 100% { transform: translate(18.33cqw, 31.67cqw); opacity: 1; }
+  26% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
+  30% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
+  31% { transform: translate(15cqw, 63.33cqw); opacity: 0; }
+  35% { transform: translate(15cqw, 63.33cqw); opacity: 1; }
+  61% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
+  65% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
+  66% { transform: translate(36.67cqw, 83.33cqw); opacity: 0; }
+  70% { transform: translate(36.67cqw, 83.33cqw); opacity: 1; }
 }
-/* The current semester's courses fill in one after another from the first, hold, clear together, then the first refills. */
-@keyframes m-fill-0 { 0%, 80% { opacity: 1; } 88%, 94% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes m-fill-1 { 0%, 8% { opacity: 0; } 14%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
-@keyframes m-fill-2 { 0%, 24% { opacity: 0; } 30%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
-@keyframes m-fill-3 { 0%, 40% { opacity: 0; } 46%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
-@keyframes m-fader-2 { from { transform: translateX(30cqw); } to { transform: translateX(70cqw); } }
-@keyframes m-fader-4 { from { transform: translateX(78cqw); } to { transform: translateX(40cqw); } }
+@keyframes m-fill-1 { 0%, 10% { opacity: 0; } 22% { opacity: 1; } }
+@keyframes m-fill-2 { 0%, 40% { opacity: 0; } 52% { opacity: 1; } }
+@keyframes m-fill-3 { 0%, 70% { opacity: 0; } 82% { opacity: 1; } }
+@keyframes m-fader-2 { from { transform: translateX(30cqw); } }
+@keyframes m-fader-4 { from { transform: translateX(78cqw); } }
 
 /* Window lights: pale red, seafoam and pale blue glass, with a glossy highlight and a soft glow. */
 @utility light-red {
@@ -418,7 +454,7 @@
 /* An opened row appears at once; only its text fades in, which the GPU handles without re-laying out the page. */
 @layer components {
   .row-in {
-    animation: row-in 120ms ease-out both;
+    animation: row-in 120ms ease-out backwards;
   }
   @media (prefers-reduced-motion: reduce) {
     .row-in {
