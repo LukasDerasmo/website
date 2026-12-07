@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { profile } from '../data'
+import { Link } from './Link'
 import { LogoMark } from './Logo'
 
 export interface NavItem {
@@ -26,14 +27,28 @@ export const TitleBar = memo(function TitleBar() {
 interface ToolbarProps {
   nav: NavItem[]
   activeSection: string | null
+  /** Where the back key leads: the covers, or the Writing list from a post. Hidden on the home page. */
+  back: 'home' | 'writing' | null
   allOpen: boolean
   /** Whether the current view has rows that open, so Expand all applies. */
   canExpand: boolean
-  onSection: (id: string) => void
   onToggleAll: () => void
-  onContact: () => void
-  /** Back to the covers; shown in the toolbar on desktop while a section is open. */
-  onBack: () => void
+}
+
+/** The back key: to the covers from a section, or to the Writing list from a post. */
+export function BackKey({ to, className = '' }: { to: 'home' | 'writing'; className?: string }) {
+  return (
+    <Link
+      to={to === 'home' ? '/' : '/writing/'}
+      aria-keyshortcuts="Escape"
+      className={`key hit inline-flex h-7 items-center gap-1.5 rounded-[6px] pl-2 pr-3 text-[13px] ${className}`}
+    >
+      <svg viewBox="0 0 10 10" aria-hidden className="size-2.5">
+        <path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {to === 'home' ? 'Sections' : 'Writing'}
+    </Link>
+  )
 }
 
 function Chevron({ dir }: { dir: -1 | 1 }) {
@@ -59,7 +74,7 @@ function EdgeHint({ dir, show, onClick }: { dir: -1 | 1; show: boolean; onClick:
         tabIndex={-1}
         aria-hidden
         onClick={onClick}
-        className={`key inline-flex size-6 items-center justify-center rounded-full ${show ? 'pointer-events-auto' : ''}`}
+        className={`key hit inline-flex size-6 items-center justify-center rounded-full ${show ? 'pointer-events-auto' : ''}`}
       >
         <Chevron dir={dir} />
       </button>
@@ -67,7 +82,7 @@ function EdgeHint({ dir, show, onClick }: { dir: -1 | 1; show: boolean; onClick:
   )
 }
 
-export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canExpand, onSection, onToggleAll, onContact, onBack }: ToolbarProps) {
+export const Toolbar = memo(function Toolbar({ nav, activeSection, back, allOpen, canExpand, onToggleAll }: ToolbarProps) {
   // On narrow screens the section strip scrolls sideways; show which way there is more.
   const strip = useRef<HTMLElement>(null)
   const [more, setMore] = useState({ left: false, right: false })
@@ -99,39 +114,29 @@ export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canE
     <div className="flex h-12 items-center gap-3 px-3">
       {/* Sections live in the sidebar on desktop, so the toolbar's left side holds the back key there instead of a second strip. */}
       <div className="hidden flex-1 lg:flex">
-        {activeSection && (
-          <button type="button" onClick={onBack} aria-keyshortcuts="Escape" className="key inline-flex h-7 items-center gap-1.5 rounded-[6px] pl-2 pr-3 text-[13px]">
-            <svg viewBox="0 0 10 10" aria-hidden className="size-2.5">
-              <path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Sections
-          </button>
-        )}
+        {back && <BackKey to={back} />}
       </div>
       <div className="relative min-w-0 flex-1 lg:hidden">
-      <nav ref={strip} aria-label="Sections" className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Padded to 44px tall so each segment's enlarged touch area isn't clipped by the sideways scroll. */}
+      <nav ref={strip} aria-label="Sections" className="-my-2 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="segmented">
           {nav.map((item, i) => {
             const on = item.id === activeSection
             if (item.id === 'contact') return null
             return (
-              <button
+              <Link
                 key={item.id}
-                type="button"
-                onClick={() => onSection(item.id)}
-                aria-current={on ? 'location' : undefined}
+                to={`/${item.id}/`}
+                aria-current={on ? 'page' : undefined}
                 aria-keyshortcuts={String(i + 1)}
                 title={`${item.label} (${i + 1})`}
-                className={`letterpress inline-flex h-7 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-[13px] ${on ? 'segment-on font-medium text-accent' : 'text-zinc-700 hover:text-zinc-950'}`}
+                className={`letterpress hit inline-flex h-7 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-[13px] ${on ? 'segment-on font-medium text-accent' : 'text-zinc-700 hover:text-zinc-950'}`}
               >
-                <span
-                  aria-hidden
-                  className={`engraved hidden h-4 min-w-4 items-center justify-center px-1 text-[10px] font-medium leading-none tnum md:inline-flex ${on ? 'text-accent' : 'text-zinc-500'}`}
-                >
+                <span aria-hidden className="engraved quiet-num hidden h-4 min-w-4 items-center justify-center px-1 text-[10px] leading-none tnum md:inline-flex">
                   {i + 1}
                 </span>
                 {item.label}
-              </button>
+              </Link>
             )
           })}
         </div>
@@ -145,14 +150,19 @@ export const Toolbar = memo(function Toolbar({ nav, activeSection, allOpen, canE
           type="button"
           onClick={onToggleAll}
           aria-pressed={allOpen}
-          className="key hidden h-7 shrink-0 items-center rounded-[6px] px-3 text-[13px] md:inline-flex"
+          className="key hit hidden h-7 shrink-0 items-center rounded-[6px] px-3 text-[13px] md:inline-flex"
         >
           {allOpen ? 'Collapse all' : 'Expand all'}
         </button>
       )}
-      <button type="button" onClick={onContact} aria-keyshortcuts="c" className="key-dark inline-flex h-7 shrink-0 items-center rounded-[6px] px-3 text-[13px] font-medium">
+      <Link
+        to="/contact/"
+        aria-keyshortcuts="c"
+        aria-current={activeSection === 'contact' ? 'page' : undefined}
+        className="key-dark hit inline-flex h-7 shrink-0 items-center rounded-[6px] px-3 text-[13px] font-medium"
+      >
         Contact
-      </button>
+      </Link>
     </div>
   )
 })

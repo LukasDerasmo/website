@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cardById, cards, expandableIds } from './library'
+import { applyMeta, cardPath, metaFor, viewFromPath, type View } from './routes'
 import { Detail } from './components/Detail'
+import { Footer } from './components/Footer'
+import { NavigateContext } from './components/Link'
+import { NotFound, PostView } from './components/Post'
 import { Shelf } from './components/Shelf'
 import { SourceList } from './components/Sidebar'
 import { StatusStrip, TitleBar, Toolbar } from './components/WindowChrome'
@@ -11,66 +15,79 @@ const cardIndex = new Map(cards.map((c, i) => [c.id, i]))
 /** Old section links that now live inside another card. */
 const movedTo: Record<string, string> = { investigations: 'projects', research: 'projects' }
 
-/** The open card lives in the URL hash, so browser back and shared links work. */
-function viewFromHash(): string | null {
-  const raw = decodeURIComponent(window.location.hash.slice(1))
-  const id = movedTo[raw] ?? raw
-  if (id !== raw) history.replaceState(null, '', `#${id}`)
-  return cardById.has(id) ? id : null
+/** The section a view belongs to: a post belongs to Writing. */
+const sectionOf = (v: View) => (v.kind === 'card' ? v.id : v.kind === 'post' ? 'writing' : null)
+
+/** A card with a single row opens straight to it; a list of one is just an extra click. */
+function autoOpen(v: View): string[] {
+  if (v.kind !== 'card') return []
+  const ids = expandableIds(cardById.get(v.id)!)
+  return ids.length === 1 ? ids : []
 }
 
 function isTypingTarget(el: EventTarget | null) {
   return el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 }
 
-export default function App() {
-  const [view, setView] = useState<string | null>(viewFromHash)
-  const [open, setOpen] = useState<Set<string>>(() => {
-    const v = viewFromHash()
-    const ids = v ? expandableIds(cardById.get(v)!) : []
-    return new Set(ids.length === 1 ? ids : [])
-  })
+/** The whole site. `url` is the page being shown: the browser's address, or the page being prerendered. */
+export default function App({ url }: { url: string }) {
+  const [path, setPath] = useState(url)
+  const view = useMemo(() => viewFromPath(path), [path])
+  const section = sectionOf(view)
+  const card = view.kind === 'card' ? cardById.get(view.id)! : null
+
+  const [open, setOpen] = useState<Set<string>>(() => new Set(autoOpen(viewFromPath(url))))
   const [selected, setSelected] = useState(-1)
   /** Which cover sits in front on the shelf; kept while a card is open so Back returns to it. */
-  const [shelfIndex, setShelfIndex] = useState(() => cardIndex.get(viewFromHash() ?? '') ?? 0)
+  const [shelfIndex, setShelfIndex] = useState(() => cardIndex.get(sectionOf(viewFromPath(url)) ?? '') ?? 0)
+  /** Counts page changes, so re-opening the same section replays its drawing. */
+  const [visit, setVisit] = useState(0)
   const pane = useRef<HTMLElement>(null)
 
-  const card = view ? cardById.get(view)! : null
   const rows = useMemo(() => (card ? expandableIds(card) : []), [card])
   const allOpen = rows.length > 0 && rows.every((id) => open.has(id))
 
-  const show = useCallback((id: string | null) => {
-    setView(id)
-    if (id) {
-      setShelfIndex(cardIndex.get(id)!)
-      // A card with a single row opens straight to it; a list of one is just an extra click.
-      const ids = expandableIds(cardById.get(id)!)
-      if (ids.length === 1) setOpen((prev) => (prev.has(ids[0]) ? prev : new Set(prev).add(ids[0])))
-    }
+  /** Shows the page at `to`. Pages change in place; the address bar, history and tab title follow. */
+  const enter = useCallback((to: string, focus: boolean, scrollTop = 0) => {
+    const v = viewFromPath(to)
+    setPath(to)
+    setVisit((n) => n + 1)
+    const id = sectionOf(v)
+    if (id) setShelfIndex(cardIndex.get(id)!)
+    const ids = autoOpen(v)
+    if (ids.length) setOpen((prev) => (prev.has(ids[0]) ? prev : new Set(prev).add(ids[0])))
     setSelected(-1)
-    pane.current?.scrollTo({ top: 0, behavior: 'instant' })
+    applyMeta(metaFor(v))
+    // A new page starts at the top; Back and Forward return to where the page was left (after it has rendered).
+    requestAnimationFrame(() => pane.current?.scrollTo({ top: scrollTop, behavior: 'instant' }))
+    // Screen readers and keyboards land on the new page's heading, as they would after a full page load.
+    if (focus) requestAnimationFrame(() => document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true }))
   }, [])
 
-  const openCard = useCallback(
-    (id: string) => {
-      if (window.location.hash !== `#${id}`) history.pushState(null, '', `#${id}`)
-      show(id)
+  const go = useCallback(
+    (to: string, replace = false) => {
+      // Remember how far down the current page was, for Back.
+      history.replaceState({ ...history.state, scroll: pane.current?.scrollTop ?? 0 }, '')
+      if (to !== window.location.pathname) history[replace ? 'replaceState' : 'pushState'](null, '', to)
+      enter(to, !replace)
     },
-    [show],
+    [enter],
   )
 
-  const openContact = useCallback(() => openCard('contact'), [openCard])
-
-  const goHome = useCallback(() => {
-    if (window.location.hash) history.pushState(null, '', window.location.pathname + window.location.search)
-    show(null)
-  }, [show])
+  const goHome = useCallback(() => go('/'), [go])
+  const openCard = useCallback((id: string) => go(cardPath(id)), [go])
 
   useEffect(() => {
-    const sync = () => show(viewFromHash())
+    const sync = (e: PopStateEvent) => enter(window.location.pathname, false, e.state?.scroll ?? 0)
     window.addEventListener('popstate', sync)
+    // Links from the old version of the site used #section; send them to the section's own address.
+    const raw = window.location.pathname === '/' ? decodeURIComponent(window.location.hash.slice(1)) : ''
+    if (raw) {
+      const id = movedTo[raw] ?? raw
+      if (cardById.has(id)) go(cardPath(id), true)
+    }
     return () => window.removeEventListener('popstate', sync)
-  }, [show])
+  }, [enter, go])
 
   const toggle = useCallback((id: string) => {
     setOpen((prev) => {
@@ -95,6 +112,9 @@ export default function App() {
     pane.current?.querySelector<HTMLElement>(`[data-track-idx="${i}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [])
 
+  const isHome = view.kind === 'home'
+  const back = view.kind === 'post' ? () => go(cardPath('writing')) : goHome
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return
@@ -107,33 +127,21 @@ export default function App() {
         return
       }
 
-      // On the shelf, arrows move the carousel and Enter opens the front cover.
-      if (!view) {
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          e.preventDefault()
-          setShelfIndex((i) => Math.max(0, Math.min(cards.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1))))
-          return
-        }
-        if (e.key === 'Enter' && !(document.activeElement instanceof HTMLElement && document.activeElement.matches('button, a, input'))) {
-          e.preventDefault()
-          openCard(cards[shelfIndex].id)
-          return
-        }
+      // On the shelf, arrows move the carousel.
+      if (isHome && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault()
+        setShelfIndex((i) => Math.max(0, Math.min(cards.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1))))
+        return
       }
 
       switch (e.key) {
         case 'Escape':
         case 'Backspace':
-          if (view) {
-            e.preventDefault()
-            goHome()
-          }
-          break
         case '0':
-          // 0 returns to the shelf from any section.
-          if (view) {
+          if (!isHome) {
             e.preventDefault()
-            goHome()
+            if (e.key === '0') goHome()
+            else back()
           }
           break
         case 'c':
@@ -163,41 +171,50 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [view, rows, selected, shelfIndex, openCard, goHome, select, toggle, toggleAll])
+  }, [isHome, back, rows, selected, openCard, goHome, select, toggle, toggleAll])
 
-  const status = card ? card.label : 'Home'
+  const status = view.kind === 'card' ? card!.label : view.kind === 'post' ? `Writing · ${view.post.title}` : view.kind === 'notfound' ? 'Not found' : 'Home'
 
   return (
-    <div className="flex h-full justify-center lg:p-6">
-      <div className="window flex h-full w-full max-w-[1360px] flex-col overflow-clip lg:rounded-[10px]">
-        <div className="chrome shrink-0">
-          <TitleBar />
-          <Toolbar
-            nav={nav}
-            activeSection={view}
-            allOpen={allOpen}
-            canExpand={rows.length > 0}
-            onSection={openCard}
-            onToggleAll={toggleAll}
-            onContact={openContact}
-            onBack={goHome}
-          />
+    <NavigateContext.Provider value={go}>
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(e) => {
+          // Move focus without adding #main to the address.
+          e.preventDefault()
+          pane.current?.focus()
+        }}
+      >
+        Skip to content
+      </a>
+      <div className="flex h-full justify-center lg:p-6">
+        <div className="window flex h-full w-full max-w-[1360px] flex-col overflow-clip lg:rounded-[10px]">
+          <header className="chrome shrink-0">
+            <TitleBar />
+            <Toolbar nav={nav} activeSection={section} back={isHome ? null : view.kind === 'post' ? 'writing' : 'home'} allOpen={allOpen} canExpand={rows.length > 0} onToggleAll={toggleAll} />
+          </header>
+
+          <div className="flex min-h-0 flex-1">
+            <SourceList nav={nav} activeSection={section} home={isHome} />
+
+            <main ref={pane} id="main" tabIndex={-1} className="bay min-w-0 flex-1 overflow-y-auto overscroll-contain outline-none">
+              {view.kind === 'card' ? (
+                <Detail key={view.id} card={card!} index={cardIndex.get(card!.id)!} visit={visit} open={open} selected={selected} onToggle={toggle} />
+              ) : view.kind === 'post' ? (
+                <PostView key={view.post.slug} post={view.post} />
+              ) : view.kind === 'notfound' ? (
+                <NotFound />
+              ) : (
+                <Shelf active={shelfIndex} onActive={setShelfIndex} />
+              )}
+              <Footer />
+            </main>
+          </div>
+
+          <StatusStrip text={status} />
         </div>
-
-        <div className="flex min-h-0 flex-1">
-          <SourceList nav={nav} activeSection={view} onSection={openCard} onHome={goHome} />
-
-          <main ref={pane} className="bay min-w-0 flex-1 overflow-y-auto overscroll-contain">
-            {card ? (
-              <Detail card={card} index={cardIndex.get(card.id)!} open={open} selected={selected} onToggle={toggle} onBack={goHome} />
-            ) : (
-              <Shelf active={shelfIndex} onActive={setShelfIndex} onOpen={openCard} />
-            )}
-          </main>
-        </div>
-
-        <StatusStrip text={status} />
       </div>
-    </div>
+    </NavigateContext.Provider>
   )
 }

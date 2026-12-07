@@ -3,15 +3,18 @@ import { education, honors, memberships, toolkit, type Entry } from '../data'
 import type { Card } from '../library'
 import { ContactRows } from './Contact'
 import { Cover } from './Cover'
+import { WritingList } from './Post'
 import { pad2 } from './primitives'
+import { BackKey } from './WindowChrome'
 
 interface Props {
   card: Card
   index: number
+  /** Changes on every visit, so the cover's drawing plays again when the section is reopened. */
+  visit: number
   open: Set<string>
   selected: number
   onToggle: (id: string) => void
-  onBack: () => void
 }
 
 function Chevron({ open }: { open: boolean }) {
@@ -32,7 +35,7 @@ function PlainRows({ rows }: { rows: { title: string; note?: string }[] }) {
     <ol>
       {rows.map((r, i) => (
         <li key={r.title} className={`grid grid-cols-[28px_1fr_auto] items-baseline gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''}`}>
-          <span className="text-[13px] text-zinc-400 tnum">{pad2(i + 1)}</span>
+          <span className="quiet-num text-[13px] tnum">{pad2(i + 1)}</span>
           <span className="letterpress min-w-0 text-[15px] font-medium text-zinc-900">{r.title}</span>
           <span className="text-[12px] text-zinc-500">{r.note}</span>
         </li>
@@ -61,6 +64,7 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
       data-track-idx={index}
       className={`${index > 0 ? 'groove' : ''} ${selected ? 'bg-white/70' : ''}`}
     >
+      <h2>
       <button
         type="button"
         aria-expanded={open}
@@ -68,7 +72,7 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
         onClick={() => onToggle(id)}
         className="group grid w-full grid-cols-[28px_1fr_14px] items-start gap-3 px-5 py-3.5 text-left hover:bg-white/50 md:grid-cols-[28px_1fr_auto_14px]"
       >
-        <span className={`pt-[2px] text-[13px] tnum ${open || selected ? 'font-semibold text-accent' : 'text-zinc-400'}`}>{pad2(index + 1)}</span>
+        <span className={`quiet-num pt-[2px] text-[13px] tnum ${open || selected ? 'is-on' : ''}`}>{pad2(index + 1)}</span>
         <span className="min-w-0">
           <span className="letterpress block text-[16px] font-bold leading-snug text-zinc-900">{title}</span>
           <span className="block text-[13px] leading-snug text-zinc-600">{sub}</span>
@@ -77,11 +81,11 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
         <span className="hidden pt-[3px] text-right text-[12px] text-zinc-500 tnum md:block">{meta}</span>
         <Chevron open={open} />
       </button>
-      {open && (
-        <div id={panelId} role="region" aria-label={title} className="row-in px-5 pb-5 md:pl-[60px]">
-          {children}
-        </div>
-      )}
+      </h2>
+      {/* Always in the page, so it is in the prerendered HTML; hidden until opened (shown regardless with JavaScript off). */}
+      <div id={panelId} role="region" aria-label={title} data-closed={open ? undefined : ''} className="row-in px-5 pb-5 md:pl-[60px]">
+        {children}
+      </div>
     </li>
   )
 }
@@ -98,7 +102,7 @@ function Writeup({ entry }: { entry: Entry }) {
   )
 }
 
-function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'onBack'>) {
+function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'visit'>) {
   switch (card.kind) {
     case 'entries':
       return (
@@ -167,7 +171,7 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
           <ol>
             {toolkit.map((s, i) => (
               <li key={s.k} className={`grid grid-cols-[28px_1fr] gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''}`}>
-                <span className="pt-[2px] text-[13px] text-zinc-400 tnum">{pad2(i + 1)}</span>
+                <span className="quiet-num pt-[2px] text-[13px] tnum">{pad2(i + 1)}</span>
                 <span className="min-w-0">
                   <span className="letterpress block text-[15px] font-medium text-zinc-900">{s.k}</span>
                   <span className="block text-[14px] leading-relaxed text-zinc-700">{s.v}</span>
@@ -178,28 +182,26 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index' | 'on
         </>
       )
 
+    case 'writing':
+      return <WritingList />
+
     case 'contact':
       return <ContactRows />
   }
 }
 
 /** Album view: cover and title, a Back key, then the section's track list. */
-export function Detail({ card, index, open, selected, onToggle, onBack }: Props) {
+export function Detail({ card, index, visit, open, selected, onToggle }: Props) {
   return (
     <div>
-      <div className="bevel-strip sticky top-0 z-10 flex h-10 items-center gap-3 px-4 lg:hidden">
-        <button type="button" onClick={onBack} aria-keyshortcuts="Escape" className="key inline-flex h-7 items-center gap-1.5 rounded-[6px] pl-2 pr-3 text-[13px]">
-          <svg viewBox="0 0 10 10" aria-hidden className="size-2.5">
-            <path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Sections
-        </button>
+      <div className="bevel-strip sticky top-0 z-10 flex h-11 items-center gap-3 px-4 lg:hidden">
+        <BackKey to="home" />
       </div>
 
       <div className="grid grid-cols-[64px_1fr] items-end gap-4 px-5 pb-6 pt-6 sm:grid-cols-[168px_1fr] sm:gap-7 lg:px-8 lg:pt-8">
-        <Cover card={card} index={index} shape="sm" />
+        <Cover key={visit} card={card} index={index} shape="sm" />
         <div className="min-w-0 sm:pb-1">
-          <h1 className="text-[32px] font-bold leading-none tracking-[-0.015em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
+          <h1 tabIndex={-1} className="text-[32px] outline-none font-bold leading-none tracking-[-0.015em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
         </div>
       </div>
 

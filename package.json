@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node scripts/prerender.mjs",
+    "build:drafts": "node -e \"process.env.INCLUDE_DRAFTS='1';require('node:child_process').execSync('npm run build',{stdio:'inherit'})\"",
+    "preview": "node scripts/serve.mjs dist 4174",
     "qa": "node scripts/qa.mjs",
     "perf": "node scripts/perf.mjs"
   },
@@ -16,9 +17,11 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "marked": "^18.4.0",
     "puppeteer-core": "^25.19.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",

@@ -1,9 +1,10 @@
 // Frame-rate check for the built site. Run with: npm run perf
-// Measures frame times while the carousel glides and while a section page scrolls,
+// Measures main-thread work once the page has loaded and its drawing has finished (should be none),
+// then frame times while the carousel glides and while a section page scrolls,
 // on a desktop profile and on a phone profile with the CPU slowed 4x.
-import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
+import { serve } from './serve.mjs'
 
 const PORT = 4175
 const BASE = `http://localhost:${PORT}`
@@ -21,20 +22,6 @@ const PROFILES = [
 ]
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-
-function startServer() {
-  const proc = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { shell: true, stdio: 'pipe' })
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('preview server did not start')), 20000)
-    proc.stdout.on('data', (d) => {
-      if (String(d).includes(String(PORT))) {
-        clearTimeout(timer)
-        resolve(proc)
-      }
-    })
-    proc.on('exit', (code) => reject(new Error(`preview server exited with ${code}`)))
-  })
-}
 
 /** Starts recording frame intervals in the page. */
 const startFrames = (page) =>
@@ -84,8 +71,16 @@ async function run(browser, profile) {
 
   const results = {}
 
-  // Carousel: three quick steps right, then three back.
+  // Idle: once the front panel's drawing has played, the page should do no work at all.
+  await page.waitForFunction(() => document.getAnimations().length === 0, { timeout: 10000 })
   let m0 = await metrics(client)
+  await startFrames(page)
+  await sleep(2000)
+  const idle = await stopFrames(page)
+  results['idle after load'] = { ...idle, ms: diff(m0, await metrics(client)) }
+
+  // Carousel: three quick steps right, then three back.
+  m0 = await metrics(client)
   await startFrames(page)
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight']) {
     await page.keyboard.press(key)
@@ -100,7 +95,7 @@ async function run(browser, profile) {
   results['carousel glide'] = { ...(await stopFrames(page)), ms: diff(m0, await metrics(client)) }
 
   // Section page: open every row, then scroll the pane down and back up.
-  await page.keyboard.press('2')
+  await page.keyboard.press('1')
   await sleep(300)
   await page.keyboard.press('x')
   await sleep(300)
@@ -135,7 +130,7 @@ if (!existsSync('dist/index.html')) {
   process.exit(1)
 }
 const executablePath = BROWSERS.find((p) => existsSync(p))
-const server = await startServer()
+const server = await serve('dist', PORT)
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] })
 try {
   for (const profile of PROFILES) {
@@ -149,6 +144,5 @@ try {
   }
 } finally {
   await browser.close()
-  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(server.pid), '/T', '/F'])
-  else server.kill()
+  server.close()
 }

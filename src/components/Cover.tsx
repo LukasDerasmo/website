@@ -1,4 +1,4 @@
-import { memo, type CSSProperties, type ReactNode } from 'react'
+import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import type { Card } from '../library'
 import { pad2 } from './primitives'
 
@@ -13,11 +13,11 @@ interface Look {
   line: string
 }
 
-/** Three flat neutrals and one lime, deepened on light panels so the number stays readable. */
-const ink: Look = { bg: '#1c1b19', ink: '#f6f4f0', num: '#a3e635', accent: '#a3e635', line: 'rgba(246, 244, 240, 0.42)' }
-const paper: Look = { bg: '#f6f4f0', ink: '#1c1b19', num: '#4d7c0f', accent: '#5b9a0c', line: 'rgba(28, 27, 25, 0.38)' }
-const stone: Look = { bg: '#cfcac1', ink: '#1c1b19', num: '#3f6212', accent: '#4d7c0f', line: 'rgba(28, 27, 25, 0.42)' }
-const looks: Record<string, Look> = { projects: ink, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
+/** Three flat neutrals and one lime. The number is a muted lime that still clears 4.5:1 on its panel. */
+const ink: Look = { bg: '#1c1b19', ink: '#f6f4f0', num: '#7aa92d', accent: '#a3e635', line: 'rgba(246, 244, 240, 0.42)' }
+const paper: Look = { bg: '#f6f4f0', ink: '#1c1b19', num: '#4b7a0f', accent: '#5b9a0c', line: 'rgba(28, 27, 25, 0.38)' }
+const stone: Look = { bg: '#cfcac1', ink: '#1c1b19', num: '#3d5d12', accent: '#4d7c0f', line: 'rgba(28, 27, 25, 0.42)' }
+const looks: Record<string, Look> = { projects: ink, writing: stone, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
 
 /** The still part of a drawing: a full-size SVG on a shared 300 x 300 grid. */
 function Layer({ className = '', style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
@@ -29,18 +29,13 @@ function Layer({ className = '', style, children }: { className?: string; style?
 }
 
 /**
- * A moving part: a small SVG centered on grid point (x, y), sized in units of the drawing box (one grid unit is 1/3 cqw).
- * It gets its own small GPU layer and moves by transform or opacity only, so nothing repaints.
+ * A moving part: a full-size transparent layer over the drawing, with its shape drawn at grid point (0, 0)
+ * (or in place, for parts that only fade). Keyframes move the whole layer by percentages of its own size,
+ * which equal grid units / 3, so the browser can run them on the compositor without restyling the page.
  */
-function Mark({ x = 0, y = 0, size, className, children }: { x?: number; y?: number; size: number; className: string; children: ReactNode }) {
-  const u = (n: number) => `${(n / 3).toFixed(3)}cqw`
+function Mark({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <svg
-      viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}
-      aria-hidden
-      className={`m-mark ${className}`}
-      style={{ left: u(x - size / 2), top: u(y - size / 2), width: u(size), height: u(size) }}
-    >
+    <svg viewBox="0 0 300 300" aria-hidden className={`m-mark ${className}`}>
       {children}
     </svg>
   )
@@ -48,20 +43,21 @@ function Mark({ x = 0, y = 0, size, className, children }: { x?: number; y?: num
 
 /** A lime dot whose keyframes move it around the grid. */
 const Dot = ({ className }: { className: string }) => (
-  <Mark size={12} className={className}>
+  <Mark className={className}>
     <circle r="6" fill="var(--m-accent)" />
   </Mark>
 )
 
 type Pt = [number, number]
 
-/** Hairline edges ("a-b") and small round nodes: the one drawing style every panel shares. */
-function Graph({ nodes, edges, ring = [] }: { nodes: Record<string, Pt>; edges: string[]; ring?: string[] }) {
+/** Hairline edges ("a-b", or "a~b" dashed) and small round nodes: the one drawing style every panel shares. */
+function Graph({ nodes, edges, ring = [], children }: { nodes: Record<string, Pt>; edges: string[]; ring?: string[]; children?: ReactNode }) {
   return (
     <Layer className="text-[var(--m-line)]">
-      {edges.map((e) => e.split('-')).map(([p, q]) => (
-        <line key={p + q} x1={nodes[p][0]} y1={nodes[p][1]} x2={nodes[q][0]} y2={nodes[q][1]} />
+      {edges.map((e) => [e.includes('~'), ...e.split(/[-~]/)] as const).map(([dashed, p, q]) => (
+        <line key={p + q} x1={nodes[p][0]} y1={nodes[p][1]} x2={nodes[q][0]} y2={nodes[q][1]} strokeDasharray={dashed ? '3 4' : undefined} />
       ))}
+      {children}
       {Object.entries(nodes).map(([k, [x, y]]) => (
         <circle key={k} cx={x} cy={y} r={ring.includes(k) ? 9 : 5} fill="var(--m-bg)" stroke={ring.includes(k) ? 'var(--m-accent)' : 'currentColor'} />
       ))}
@@ -69,15 +65,38 @@ function Graph({ nodes, edges, ring = [] }: { nodes: Record<string, Pt>; edges: 
   )
 }
 
-/** Projects: money hopping wallet to wallet through a small transaction graph. */
+/**
+ * Projects: the Solv Protocol laundering path. The exploit wallet splits the ETH between two laundering wallets
+ * (both funded by one hub wallet, dashed). One tries RAILGUN, is turned away (the crossed box) and comes back;
+ * then four depositing wallets carry it into Tornado Cash (the ringed node). Eight wallets in all.
+ */
 function Trace() {
   const nodes: Record<string, Pt> = {
-    a: [40, 160], b: [95, 95], c: [150, 140], d: [205, 80], e: [260, 130], f: [95, 215], g: [165, 225], h: [225, 195],
+    exploit: [40, 150],
+    hub: [105, 150],
+    l1: [105, 95],
+    l2: [105, 205],
+    d1: [180, 75],
+    d2: [180, 125],
+    d3: [180, 175],
+    d4: [180, 225],
+    tornado: [255, 150],
   }
   return (
     <>
-      <Graph nodes={nodes} edges={['a-b', 'a-f', 'b-c', 'b-d', 'c-d', 'c-g', 'f-g', 'g-h', 'd-e', 'h-e']} ring={['e']} />
-      <Dot className="m-trace" />
+      <Graph
+        nodes={nodes}
+        edges={['exploit-l1', 'exploit-l2', 'hub~l1', 'hub~l2', 'l1-d1', 'l1-d2', 'l2-d3', 'l2-d4', 'd1-tornado', 'd2-tornado', 'd3-tornado', 'd4-tornado']}
+        ring={['tornado']}
+      >
+        {/* RAILGUN: a dashed detour to a box that refuses the deposit. */}
+        <line x1="105" y1="95" x2="160" y2="36" strokeDasharray="3 4" />
+        <rect x="157" y="22" width="16" height="16" rx="2" fill="var(--m-bg)" />
+        <path d="M161 26l8 8M169 26l-8 8" />
+      </Graph>
+      {['a', 'b', 'c', 'd'].map((k) => (
+        <Dot key={k} className={`m-solv m-solv-${k}`} />
+      ))}
     </>
   )
 }
@@ -128,15 +147,15 @@ function Semesters() {
         ))}
       </Layer>
       {[0, 1, 2, 3].map((r) => (
-        <Mark key={r} x={x(2) + 9} y={y(r) + 9} size={18} className={`m-fill m-fill-${r}`}>
-          <rect x="-9" y="-9" width="18" height="18" rx="2" fill="var(--m-accent)" />
+        <Mark key={r} className={`m-fill m-fill-${r}`}>
+          <rect x={x(2)} y={y(r)} width="18" height="18" rx="2" fill="var(--m-accent)" />
         </Mark>
       ))}
     </>
   )
 }
 
-/** Toolkit: five faders, one per skill group; two of them drift. */
+/** Toolkit: five faders, one per skill group; two of them slide to a new setting. */
 function Faders() {
   const rows = [70, 110, 150, 190, 230]
   return (
@@ -147,8 +166,33 @@ function Faders() {
         ))}
       </Layer>
       {rows.map((y, i) => (
-        <Mark key={y} y={y} size={16} className={`m-fader m-fader-${i} text-[var(--m-line)]`}>
-          <circle r="7" fill={i === 2 ? 'var(--m-accent)' : 'var(--m-bg)'} stroke={i === 2 ? 'none' : 'currentColor'} strokeWidth="1.25" />
+        <Mark key={y} className={`m-fader m-fader-${i} text-[var(--m-line)]`}>
+          <circle cy={y} r="7" fill={i === 2 ? 'var(--m-accent)' : 'var(--m-bg)'} stroke={i === 2 ? 'none' : 'currentColor'} strokeWidth="1.25" />
+        </Mark>
+      ))}
+    </>
+  )
+}
+
+/** Writing: a page whose lines are set one after another. */
+function Page() {
+  const lines: [number, number][] = [
+    [110, 196],
+    [138, 218],
+    [162, 206],
+    [186, 214],
+    [210, 168],
+  ]
+  return (
+    <>
+      <Layer className="text-[var(--m-line)]">
+        <rect x="70" y="40" width="160" height="220" rx="4" fill="var(--m-bg)" />
+        <rect x="88" y="66" width="14" height="14" rx="2" fill="var(--m-accent)" stroke="none" />
+        <line x1="112" y1="73" x2="200" y2="73" />
+      </Layer>
+      {lines.map(([y, x2], i) => (
+        <Mark key={y} className={`m-line m-line-${i} text-[var(--m-line)]`}>
+          <line x1="88" y1={y} x2={x2} y2={y} stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
         </Mark>
       ))}
     </>
@@ -167,6 +211,7 @@ function Message() {
 
 const drawings: Record<string, () => ReactNode> = {
   projects: Trace,
+  writing: Page,
   upcoming: Timeline,
   organizations: Groups,
   education: Semesters,
@@ -179,19 +224,38 @@ interface CoverProps {
   index: number
   /** wide (landscape) and tall (portrait) are home-screen panels; sm is the small cover beside a section's title. */
   shape?: 'tall' | 'wide' | 'sm'
-  /** A panel turned to the side: its drawing holds still and its title, which would only show cut off, fades out. */
+  /** A panel turned to the side: its drawing rests on its last frame and its title, which would only show cut off, fades out. */
   still?: boolean
 }
 
-/** A flat album panel for one card: number, a small moving drawing and the title, each in its own zone. */
+/** Pauses a drawing while it is scrolled out of view, so nothing runs where nobody can see it. */
+function usePauseOffscreen(on: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!on || !el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute('data-offscreen', !e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [on])
+  return ref
+}
+
+/**
+ * A flat album panel for one card: number, a small drawing and the title, each in its own zone.
+ * The drawing plays once when the panel mounts (mount it again to replay it), then rests on its last frame.
+ */
 export const Cover = memo(function Cover({ card, index, shape = 'tall', still = false }: CoverProps) {
   const look = looks[card.id]
   const Drawing = drawings[card.id]
   const sm = shape === 'sm'
   const wide = shape === 'wide'
+  const ref = usePauseOffscreen(!still)
   return (
     <div
-      data-still={still || sm || undefined}
+      ref={ref}
+      data-still={still || undefined}
+      data-shape={shape}
       className={`panel relative w-full [container-type:size] ${sm ? 'aspect-square rounded-[8px]' : 'h-full rounded-[16px]'}`}
       style={
         {
@@ -213,7 +277,7 @@ export const Cover = memo(function Cover({ card, index, shape = 'tall', still = 
 
       {!sm && (
         <>
-          <span className="absolute left-[5cqw] top-[5cqw] text-[max(12px,3cqw)] font-semibold leading-none tnum" style={{ color: look.num }}>
+          <span aria-hidden className="absolute left-[5cqw] top-[5cqw] text-[max(12px,3cqw)] font-medium leading-none tnum" style={{ color: look.num }}>
             {pad2(index + 1)}
           </span>
           <p

@@ -10,7 +10,8 @@
   --color-zinc-200: #e5e2dd;
   --color-zinc-300: #d2cec7;
   --color-zinc-400: #8c877f;
-  --color-zinc-500: #6e6961;
+  /* Deep enough for 4.5:1 on the page background (#e5e4e0) and the toolbar. */
+  --color-zinc-500: #656059;
   --color-zinc-600: #58534c;
   --color-zinc-700: #45413b;
   --color-zinc-800: #302d29;
@@ -42,7 +43,147 @@
     @apply bg-zinc-900 text-white;
   }
   :focus-visible {
-    @apply outline outline-1 outline-offset-2 outline-zinc-900;
+    @apply outline-2 outline-offset-2 outline-zinc-900;
+    outline-style: solid;
+  }
+}
+
+/* Reduced motion: nothing glides or fades; every drawing shows its resting frame. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
+
+/* Hidden until a keyboard user tabs to it. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #1f1d1a;
+  color: #fff;
+  font-size: 14px;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* The carousel fades in once its panels are sized to the window (instantly with reduced motion; always shown without JavaScript). */
+.shelf-stage {
+  transition: opacity 200ms ease;
+}
+.shelf-stage[data-measuring] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-stage {
+    transition: none;
+  }
+}
+
+/* ---------- Writing ---------- */
+.post-body {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-zinc-800);
+  & > * + * {
+    margin-top: 1em;
+  }
+  & h2 {
+    margin-top: 2em;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--color-zinc-900);
+  }
+  & h3 {
+    margin-top: 1.6em;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-zinc-900);
+  }
+  & > h2:first-child,
+  & > h3:first-child {
+    margin-top: 0;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  & li + li {
+    margin-top: 0.4em;
+  }
+  & li::marker {
+    color: var(--color-zinc-500);
+  }
+  & a {
+    text-decoration: underline;
+    text-decoration-color: rgb(140 135 127 / 0.6);
+    text-underline-offset: 4px;
+    &:hover {
+      text-decoration-color: var(--color-zinc-900);
+    }
+  }
+  & strong {
+    font-weight: 700;
+    color: var(--color-zinc-900);
+  }
+  & blockquote {
+    border-left: 3px solid var(--color-zinc-300);
+    padding-left: 1em;
+    color: var(--color-zinc-600);
+  }
+  & :not(pre) > code {
+    box-decoration-break: clone;
+  }
+  & code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: rgb(30 27 23 / 0.06);
+    border-radius: 3px;
+    padding: 0.1em 0.3em;
+  }
+  & pre {
+    overflow-x: auto;
+    background: rgb(30 27 23 / 0.06);
+    border-radius: 5px;
+    padding: 0.8em 1em;
+    & code {
+      background: none;
+      padding: 0;
+    }
+  }
+  & hr {
+    border: 0;
+    border-top: 1px solid var(--color-zinc-300);
+    margin: 2em 0;
+  }
+  & table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--color-zinc-300);
+    padding: 0.4em 0.7em;
+    text-align: left;
+  }
+  & img {
+    max-width: 100%;
+    height: auto;
   }
 }
 
@@ -55,6 +196,33 @@
 
 @utility tnum {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Section numbers (00 to 07, the toolbar's 1 to 6, row numbers): regular weight and the lightest gray that still
+ * clears WCAG AA (4.5:1) on every surface they sit on, the darkest being the toolbar badge (4.6:1 there).
+ * The open section's number keeps the accent, also at regular weight.
+ */
+@utility quiet-num {
+  color: #635f59;
+  font-weight: 400;
+  &.is-on {
+    color: var(--color-accent);
+  }
+}
+
+/* Grows a small control's touch area to at least 44 x 44 px without changing how it looks. */
+@utility hit {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* ---------- Skeuomorphic surfaces ---------- */
@@ -184,13 +352,19 @@
   border: 1px solid #c4c0b9;
   border-bottom-color: #b7b2aa;
   border-radius: 6px;
-  overflow: hidden;
+  /* Corners rounded on the end segments instead of clipping, so each segment's enlarged touch area isn't cut off. */
   background: linear-gradient(180deg, #ffffff 0%, #eeece8 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 1px 1px rgba(30, 27, 23, 0.08);
   & > * + * {
     border-left: 1px solid #d1cdc6;
+  }
+  & > :first-child {
+    border-radius: 5px 0 0 5px;
+  }
+  & > :last-child {
+    border-radius: 0 5px 5px 0;
   }
 }
 @utility segment-on {
@@ -280,49 +454,77 @@
 
 /* ---------- Panel drawings ---------- */
 /*
- * Still lines are full-size SVGs that never change. Moving parts (.m-mark) are small SVGs placed in cqw of the drawing box
- * and animated by transform or opacity only. Each keyframe set starts at the part's resting place, which is also its
- * style when not animating: on side panels, which drop their animations entirely, and for reduced motion.
+ * Still lines are full-size SVGs that never change. Moving parts (.m-mark) are full-size transparent layers that move
+ * by transform (in percentages of their own size) or fade by opacity, so the compositor runs them without touching
+ * layout or paint. Each animation plays once and ends on the part's resting style, which is also what side panels,
+ * reduced motion and the prerendered page show.
  */
 @layer components {
+  /* Clipped, so a moving layer can never spill past its panel. */
   .motif {
     container-type: size;
+    overflow: hidden;
   }
-  .m-layer {
+  /* Drawings are pictures: clicks and taps pass straight through them to the panel underneath. */
+  .m-layer,
+  .m-mark {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
+    pointer-events: none;
   }
   .m-mark {
-    position: absolute;
-    overflow: visible;
+    animation-duration: 2.4s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: 1;
+    /* Backwards only: the first frame holds during the delay, and once finished the part simply sits in its resting
+       style (the same as the last frame), so no finished animation lingers in document.getAnimations(). */
+    animation-fill-mode: backwards;
   }
-  .m-trace { transform: translate(13.33cqw, 53.33cqw); animation: m-trace 10s ease-in-out infinite; }
-  .m-timeline { transform: translate(10cqw, 50cqw); animation: m-timeline 12s ease-in-out infinite; }
-  .m-shuttle { transform: translate(35cqw, 50cqw); animation: m-shuttle 4s ease-in-out infinite alternate; }
-  .m-send { transform: translate(18.33cqw, 31.67cqw); animation: m-send 9s ease-in-out infinite; }
-  /* Longhands, not the shorthand: a shorthand with no name minifies to "animation: none". */
-  .m-fill { opacity: 0; animation-duration: 3.5s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-  /* The current semester's first course is already done, so it shows filled at rest. */
-  .m-fill-0 { opacity: 1; animation-name: m-fill-0; }
+
+  /* Projects: four dots carry the funds from the exploit wallet to Tornado Cash; one stays there. */
+  .m-solv { transform: translate(85%, 50%); opacity: 0; animation-duration: 5.4s; }
+  .m-solv-a { opacity: 1; animation-name: m-solv-a; }
+  .m-solv-b { animation-name: m-solv-b; }
+  .m-solv-c { animation-name: m-solv-c; }
+  .m-solv-d { animation-name: m-solv-d; }
+
+  .m-timeline { transform: translate(76.67%, 50%); animation-name: m-timeline; animation-duration: 4s; }
+  .m-shuttle { transform: translate(66.67%, 50%); animation-name: m-shuttle; animation-duration: 2.2s; }
+  .m-send { transform: translate(78.33%, 46.67%); animation-name: m-send; animation-duration: 6s; }
+
+  /* Education: the current semester's courses fill in one after another; the first was already done. */
   .m-fill-1 { animation-name: m-fill-1; }
   .m-fill-2 { animation-name: m-fill-2; }
   .m-fill-3 { animation-name: m-fill-3; }
-  .m-fader-0 { transform: translateX(41cqw); }
-  .m-fader-1 { transform: translateX(68cqw); }
-  .m-fader-2 { transform: translateX(30cqw); animation: m-fader-2 4.5s ease-in-out infinite alternate; }
-  .m-fader-3 { transform: translateX(52cqw); }
-  .m-fader-4 { transform: translateX(78cqw); animation: m-fader-4 4.5s ease-in-out infinite alternate; }
 
-  /* The front drawing starts a beat after the carousel settles, so it never moves while the panels turn. */
+  .m-fader-0 { transform: translateX(41%); }
+  .m-fader-1 { transform: translateX(68%); }
+  .m-fader-2 { transform: translateX(70%); animation-name: m-fader-2; animation-duration: 2s; }
+  .m-fader-3 { transform: translateX(52%); }
+  .m-fader-4 { transform: translateX(40%); animation-name: m-fader-4; animation-duration: 2s; }
+
+  /* Writing: the page's lines are set one after another. */
+  .m-line-1 { animation-name: m-line-1; }
+  .m-line-2 { animation-name: m-line-2; }
+  .m-line-3 { animation-name: m-line-3; }
+  .m-line-4 { animation-name: m-line-4; }
+  .m-line-0 { animation-name: m-line-0; }
+
+  /* A home panel starts a beat after the carousel settles, so it never moves while the panels turn. */
   .motif .m-mark {
     animation-delay: 0.6s;
-    animation-fill-mode: both;
   }
   .motif .m-fader-4 {
-    animation-delay: 2s;
+    animation-delay: 1s;
+  }
+  [data-shape="sm"] .m-mark {
+    animation-delay: 0.15s;
+  }
+  [data-offscreen] .m-mark {
+    animation-play-state: paused;
   }
   [data-still] .m-mark {
     animation: none;
@@ -334,52 +536,71 @@
   }
 }
 
-@keyframes m-trace {
-  0% { transform: translate(13.33cqw, 53.33cqw); opacity: 1; }
-  8%, 14% { transform: translate(31.67cqw, 31.67cqw); }
-  22%, 28% { transform: translate(50cqw, 46.67cqw); }
-  36%, 42% { transform: translate(55cqw, 75cqw); }
-  50%, 56% { transform: translate(75cqw, 65cqw); }
-  64%, 82% { transform: translate(86.67cqw, 43.33cqw); opacity: 1; }
-  88% { transform: translate(86.67cqw, 43.33cqw); opacity: 0; }
-  89% { transform: translate(13.33cqw, 53.33cqw); opacity: 0; }
-  96%, 100% { transform: translate(13.33cqw, 53.33cqw); opacity: 1; }
+/* Grid points as percentages: exploit 13.33/50, laundering 35/31.67 and 35/68.33, RAILGUN 53.33/12,
+   depositors 60/25, 60/41.67, 60/58.33, 60/75, Tornado Cash 85/50. */
+@keyframes m-solv-a {
+  0% { transform: translate(13.33%, 50%); opacity: 1; }
+  14%, 20% { transform: translate(35%, 31.67%); }
+  32%, 38% { transform: translate(53.33%, 12%); }
+  50%, 58% { transform: translate(35%, 31.67%); }
+  72%, 76% { transform: translate(60%, 25%); }
+  92%, 100% { transform: translate(85%, 50%); opacity: 1; }
+}
+@keyframes m-solv-b {
+  0% { transform: translate(35%, 31.67%); opacity: 0; }
+  56% { transform: translate(35%, 31.67%); opacity: 0; }
+  58% { transform: translate(35%, 31.67%); opacity: 1; }
+  72%, 76% { transform: translate(60%, 41.67%); opacity: 1; }
+  92% { transform: translate(85%, 50%); opacity: 1; }
+  100% { transform: translate(85%, 50%); opacity: 0; }
+}
+@keyframes m-solv-c {
+  0% { transform: translate(13.33%, 50%); opacity: 1; }
+  14%, 58% { transform: translate(35%, 68.33%); }
+  72%, 76% { transform: translate(60%, 58.33%); }
+  92% { transform: translate(85%, 50%); opacity: 1; }
+  100% { transform: translate(85%, 50%); opacity: 0; }
+}
+@keyframes m-solv-d {
+  0% { transform: translate(35%, 68.33%); opacity: 0; }
+  56% { transform: translate(35%, 68.33%); opacity: 0; }
+  58% { transform: translate(35%, 68.33%); opacity: 1; }
+  72%, 76% { transform: translate(60%, 75%); opacity: 1; }
+  92% { transform: translate(85%, 50%); opacity: 1; }
+  100% { transform: translate(85%, 50%); opacity: 0; }
 }
 @keyframes m-timeline {
-  0% { transform: translate(10cqw, 50cqw); opacity: 1; }
-  18%, 28% { transform: translate(36.67cqw, 50cqw); }
-  44%, 54% { transform: translate(56.67cqw, 50cqw); }
-  70%, 80% { transform: translate(76.67cqw, 50cqw); opacity: 1; }
-  88% { transform: translate(90cqw, 50cqw); opacity: 0; }
-  89% { transform: translate(10cqw, 50cqw); opacity: 0; }
-  96%, 100% { transform: translate(10cqw, 50cqw); opacity: 1; }
+  0% { transform: translate(10%, 50%); }
+  22%, 34% { transform: translate(36.67%, 50%); }
+  54%, 66% { transform: translate(56.67%, 50%); }
+  88%, 100% { transform: translate(76.67%, 50%); }
 }
 @keyframes m-shuttle {
-  0%, 15% { transform: translate(35cqw, 50cqw); }
-  85%, 100% { transform: translate(66.67cqw, 50cqw); }
+  0%, 12% { transform: translate(35%, 50%); }
+  88%, 100% { transform: translate(66.67%, 50%); }
 }
 @keyframes m-send {
-  0%, 4% { transform: translate(18.33cqw, 31.67cqw); opacity: 1; }
-  22% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
-  27% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
-  28% { transform: translate(15cqw, 63.33cqw); opacity: 0; }
-  32%, 36% { transform: translate(15cqw, 63.33cqw); opacity: 1; }
-  54% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
-  59% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
-  60% { transform: translate(36.67cqw, 83.33cqw); opacity: 0; }
-  64%, 68% { transform: translate(36.67cqw, 83.33cqw); opacity: 1; }
-  86% { transform: translate(78.33cqw, 46.67cqw); opacity: 1; }
-  91% { transform: translate(78.33cqw, 46.67cqw); opacity: 0; }
-  92% { transform: translate(18.33cqw, 31.67cqw); opacity: 0; }
-  96%, 100% { transform: translate(18.33cqw, 31.67cqw); opacity: 1; }
+  0%, 4% { transform: translate(18.33%, 31.67%); opacity: 1; }
+  24% { transform: translate(78.33%, 46.67%); opacity: 1; }
+  29% { transform: translate(78.33%, 46.67%); opacity: 0; }
+  30% { transform: translate(15%, 63.33%); opacity: 0; }
+  34%, 38% { transform: translate(15%, 63.33%); opacity: 1; }
+  58% { transform: translate(78.33%, 46.67%); opacity: 1; }
+  63% { transform: translate(78.33%, 46.67%); opacity: 0; }
+  64% { transform: translate(36.67%, 83.33%); opacity: 0; }
+  68%, 72% { transform: translate(36.67%, 83.33%); opacity: 1; }
+  92%, 100% { transform: translate(78.33%, 46.67%); opacity: 1; }
 }
-/* The current semester's courses fill in one after another from the first, hold, clear together, then the first refills. */
-@keyframes m-fill-0 { 0%, 80% { opacity: 1; } 88%, 94% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes m-fill-1 { 0%, 8% { opacity: 0; } 14%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
-@keyframes m-fill-2 { 0%, 24% { opacity: 0; } 30%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
-@keyframes m-fill-3 { 0%, 40% { opacity: 0; } 46%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
-@keyframes m-fader-2 { from { transform: translateX(30cqw); } to { transform: translateX(70cqw); } }
-@keyframes m-fader-4 { from { transform: translateX(78cqw); } to { transform: translateX(40cqw); } }
+@keyframes m-fill-1 { 0%, 15% { opacity: 0; } 30%, 100% { opacity: 1; } }
+@keyframes m-fill-2 { 0%, 40% { opacity: 0; } 55%, 100% { opacity: 1; } }
+@keyframes m-fill-3 { 0%, 65% { opacity: 0; } 80%, 100% { opacity: 1; } }
+@keyframes m-fader-2 { from { transform: translateX(30%); } to { transform: translateX(70%); } }
+@keyframes m-fader-4 { from { transform: translateX(78%); } to { transform: translateX(40%); } }
+@keyframes m-line-0 { 0%, 5% { opacity: 0; } 20%, 100% { opacity: 1; } }
+@keyframes m-line-1 { 0%, 22% { opacity: 0; } 37%, 100% { opacity: 1; } }
+@keyframes m-line-2 { 0%, 39% { opacity: 0; } 54%, 100% { opacity: 1; } }
+@keyframes m-line-3 { 0%, 56% { opacity: 0; } 71%, 100% { opacity: 1; } }
+@keyframes m-line-4 { 0%, 73% { opacity: 0; } 88%, 100% { opacity: 1; } }
 
 /* Window lights: pale red, seafoam and pale blue glass, with a glossy highlight and a soft glow. */
 @utility light-red {
@@ -418,7 +639,11 @@
 /* An opened row appears at once; only its text fades in, which the GPU handles without re-laying out the page. */
 @layer components {
   .row-in {
-    animation: row-in 120ms ease-out both;
+    animation: row-in 120ms ease-out backwards;
+  }
+  /* A closed row's text stays in the page (and the prerendered HTML) but out of sight. index.html shows it without JavaScript. */
+  .row-in[data-closed] {
+    display: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .row-in {

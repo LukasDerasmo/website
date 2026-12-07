@@ -21,15 +21,20 @@ export const profile = {
   domain: 'lukasderasmo.com',
   summary: 'Studying how bad actors exploit digital, financial, and information systems.',
   email: 'lukas.derasmo@vanderbilt.edu',
+  /** Every outside link on the site comes from these lines. */
   linkedin: 'https://www.linkedin.com/in/lukas-derasmo',
   linkedinLabel: 'linkedin.com/in/lukas-derasmo',
+  github: 'https://github.com/LukasDerasmo',
+  githubLabel: 'github.com/LukasDerasmo',
+  /** Put the file at public/resume.pdf. Until it exists, the build leaves the résumé link out. */
+  resume: '/resume.pdf',
   /** Bio: the degree as a heading, then plain sentences. */
   degree: 'National Security at Vanderbilt',
   minors: 'Minors in Data Science and Economics',
   year: 'Class of 2029',
   about: [
     'Incoming Intelligence Launch Intern at CrowdStrike for Summer 2027.',
-    'Based in Nashville, TN and Port Washington, NY.',
+    'Based in Nashville, TN.',
     'When I’m not working, I’m running, playing golf, listening to hip-hop or following the markets.',
   ],
 }

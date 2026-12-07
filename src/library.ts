@@ -1,8 +1,8 @@
 import { education, sections, type Section } from './data'
 
-export type CardKind = 'entries' | 'education' | 'toolkit' | 'contact'
+export type CardKind = 'entries' | 'writing' | 'education' | 'toolkit' | 'contact'
 
-/** One album panel on the home carousel. Each opens to its own list. */
+/** One album panel on the home carousel. Each opens to its own page. */
 export interface Card {
   id: string
   label: string
@@ -10,8 +10,12 @@ export interface Card {
   section?: Section
 }
 
+const [projects, ...rest] = sections.map((s) => ({ id: s.id, label: s.label, kind: 'entries' as const, section: s }))
+
 export const cards: Card[] = [
-  ...sections.map((s) => ({ id: s.id, label: s.label, kind: 'entries' as const, section: s })),
+  projects,
+  { id: 'writing', label: 'Writing', kind: 'writing' },
+  ...rest,
   { id: 'education', label: 'Education', kind: 'education' },
   { id: 'toolkit', label: 'Toolkit', kind: 'toolkit' },
   { id: 'contact', label: 'Contact', kind: 'contact' },

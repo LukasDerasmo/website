@@ -1,13 +1,15 @@
 import { memo } from 'react'
 import { profile } from '../data'
+import { ProfileLinks } from './Contact'
+import { Link } from './Link'
 import { pad2 } from './primitives'
 import type { NavItem } from './WindowChrome'
 
 interface Props {
   nav: NavItem[]
   activeSection: string | null
-  onSection: (id: string) => void
-  onHome: () => void
+  /** True on the home page, which the "All sections" row stands for. */
+  home: boolean
 }
 
 function GroupLabel({ children }: { children: string }) {
@@ -30,8 +32,26 @@ function Bio({ size = 'sm' }: { size?: 'sm' | 'md' }) {
   )
 }
 
+function SourceRow({ to, on, num, label }: { to: string; on: boolean; num: string; label: string }) {
+  return (
+    <Link
+      to={to}
+      aria-current={on ? 'page' : undefined}
+      className={`letterpress grid w-full grid-cols-[14px_24px_1fr] items-center rounded-[5px] px-2 py-[6px] text-left text-[13px] ${
+        on ? 'well font-medium text-zinc-900' : 'text-zinc-700 hover:bg-black/[0.04]'
+      }`}
+    >
+      <span className={on ? 'lamp' : 'size-[7px]'} aria-hidden />
+      <span aria-hidden className={`quiet-num text-[11px] tnum ${on ? 'is-on' : ''}`}>
+        {num}
+      </span>
+      <span>{label}</span>
+    </Link>
+  )
+}
+
 /** Left source list: profile and sections. Desktop only. */
-export const SourceList = memo(function SourceList({ nav, activeSection, onSection, onHome }: Props) {
+export const SourceList = memo(function SourceList({ nav, activeSection, home }: Props) {
   return (
     <aside className="sourcelist hidden w-[260px] shrink-0 overflow-y-auto pb-4 lg:block">
       <div className="px-4 pt-5">
@@ -39,42 +59,22 @@ export const SourceList = memo(function SourceList({ nav, activeSection, onSecti
       </div>
 
       <GroupLabel>Sections</GroupLabel>
+      <nav aria-label="Site">
       <ul className="px-2">
         <li>
-          <button
-            type="button"
-            onClick={onHome}
-            aria-current={activeSection === null ? 'page' : undefined}
-            className={`letterpress grid w-full grid-cols-[14px_24px_1fr] items-center rounded-[5px] px-2 py-[5px] text-left text-[13px] ${
-              activeSection === null ? 'well font-medium text-zinc-900' : 'text-zinc-700 hover:bg-black/[0.04]'
-            }`}
-          >
-            <span className={activeSection === null ? 'lamp' : 'size-[7px]'} aria-hidden />
-            <span className={`text-[11px] tnum ${activeSection === null ? 'font-semibold text-accent' : 'text-zinc-400'}`}>00</span>
-            <span>All sections</span>
-          </button>
+          <SourceRow to="/" on={home} num="00" label="All sections" />
         </li>
-        {nav.map((item, i) => {
-          const on = item.id === activeSection
-          return (
-            <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => onSection(item.id)}
-                aria-current={on ? 'location' : undefined}
-                className={`letterpress grid w-full grid-cols-[14px_24px_1fr] items-center rounded-[5px] px-2 py-[5px] text-left text-[13px] ${
-                  on ? 'well font-medium text-zinc-900' : 'text-zinc-700 hover:bg-black/[0.04]'
-                }`}
-              >
-                <span className={on ? 'lamp' : 'size-[7px]'} aria-hidden />
-                <span className={`text-[11px] tnum ${on ? 'font-semibold text-accent' : 'text-zinc-400'}`}>{pad2(i + 1)}</span>
-                <span>{item.label}</span>
-              </button>
-            </li>
-          )
-        })}
+        {nav.map((item, i) => (
+          <li key={item.id}>
+            <SourceRow to={`/${item.id}/`} on={item.id === activeSection} num={pad2(i + 1)} label={item.label} />
+          </li>
+        ))}
       </ul>
+      </nav>
 
+      <div className="px-4 pt-5">
+        <ProfileLinks />
+      </div>
     </aside>
   )
 })
@@ -83,7 +83,7 @@ export const SourceList = memo(function SourceList({ nav, activeSection, onSecti
 export const ProfileHero = memo(function ProfileHero() {
   return (
     <div className="px-5 pb-6 pt-8 lg:px-8 lg:pt-10">
-      <h1 className="text-[44px] font-bold leading-[0.95] tracking-[-0.02em] text-zinc-900 lg:text-[56px]">{profile.name}</h1>
+      <h1 tabIndex={-1} className="text-[44px] font-bold outline-none leading-[0.95] tracking-[-0.02em] text-zinc-900 lg:text-[56px]">{profile.name}</h1>
       <p className="mt-4 max-w-[40ch] text-[17px] leading-snug text-zinc-700">{profile.summary}</p>
     </div>
   )

@@ -1,23 +1,16 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+const app = (
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <App url={window.location.pathname} />
+  </StrictMode>
 )
 
-// Fade out the loading skeleton from index.html once the site has painted underneath it.
-const boot = document.getElementById('boot')
-if (boot) {
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      boot.classList.add('done')
-      const remove = () => boot.remove()
-      boot.addEventListener('transitionend', remove, { once: true })
-      window.setTimeout(remove, 600)
-    }),
-  )
-}
+// Built pages arrive with their content already in the HTML (see scripts/prerender.mjs); React takes it over in place.
+// `npm run dev` serves an empty page, so there React draws it from scratch.
+if (root.firstElementChild) hydrateRoot(root, app)
+else createRoot(root).render(app)

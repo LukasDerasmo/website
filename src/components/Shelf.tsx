@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { cards } from '../library'
+import { cardPath } from '../routes'
 import { Cover } from './Cover'
+import { Link } from './Link'
 import { PhoneBio, ProfileHero } from './Sidebar'
 
 interface Props {
   active: number
   onActive: (i: number) => void
-  onOpen: (id: string) => void
 }
 
 const last = cards.length - 1
@@ -23,9 +24,10 @@ const GLIDE_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
 const GLIDE = `transform 460ms ${GLIDE_EASE}, opacity 300ms ease`
 const SHADE_GLIDE = `opacity 460ms ${GLIDE_EASE}`
 
-const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-let reduceMotion = motionQuery.matches
-motionQuery.addEventListener('change', (e) => (reduceMotion = e.matches))
+// Read in the browser only; the prerender runs without a window.
+const motionQuery = typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)')
+let reduceMotion = motionQuery?.matches ?? false
+motionQuery?.addEventListener('change', (e) => (reduceMotion = e.matches))
 
 /** How far a drag or trackpad swipe moves to turn one panel. */
 const pitch = (w: number) => w * 0.55
@@ -35,34 +37,86 @@ const pitch = (w: number) => w * 0.55
  * Each panel carries its own perspective, so stacking follows z-index and clicks land on what you see.
  * Only transform, z-index and opacity change, so the GPU moves pre-drawn panels instead of repainting them.
  */
-function place(li: HTMLElement, shade: HTMLElement | null, d: number, w: number, animate: boolean) {
-  set(li, 'transition', animate ? GLIDE : 'none')
-  if (shade) set(shade, 'transition', animate ? SHADE_GLIDE : 'none')
+function layout(d: number, w: number) {
   const ad = Math.abs(d)
   const side = Math.sign(d)
   const t = Math.min(ad, 1)
   const x = side * (t * w * 0.58 + Math.max(ad - 1, 0) * w * 0.24)
   const z = -w * 0.55 * t
   const r = -side * 70 * t
-  // Perspective grows with the panel so big panels turn as gently as small ones.
-  li.style.transform = `translateX(${x - w / 2}px) perspective(${Math.round(w * 3.6)}px) translateZ(${z}px) rotateY(${r}deg)`
-  // Only touch the rest when it actually changes; rewriting the same value still costs a style pass.
-  set(li, 'zIndex', String(100 - Math.round(ad * 10)))
-  set(li, 'opacity', ad > 4.2 ? '0' : '1')
-  set(li, 'pointerEvents', ad > 3.5 ? 'none' : '')
-  // Side panels dim with a flat dark overlay rather than a filter, which would force a repaint every frame.
-  if (shade) {
-    set(shade, 'opacity', (0.14 * t).toFixed(3))
-    set(shade, 'display', ad > 3 ? 'none' : '')
+  return {
+    // Perspective grows with the panel so big panels turn as gently as small ones.
+    transform: `translateX(${x - w / 2}px) perspective(${Math.round(w * 3.6)}px) translateZ(${z}px) rotateY(${r}deg)`,
+    zIndex: String(100 - Math.round(ad * 10)),
+    opacity: ad > 4.2 ? '0' : '1',
+    pointerEvents: ad > 3.5 ? 'none' : '',
+    shade: (0.14 * t).toFixed(3),
+    shadeDisplay: ad > 3 ? 'none' : '',
   }
 }
 
+function place(li: HTMLElement, shade: HTMLElement | null, d: number, w: number, animate: boolean) {
+  set(li, 'transition', animate ? GLIDE : 'none')
+  if (shade) set(shade, 'transition', animate ? SHADE_GLIDE : 'none')
+  const l = layout(d, w)
+  li.style.transform = l.transform
+  // Only touch the rest when it actually changes; rewriting the same value still costs a style pass.
+  set(li, 'zIndex', l.zIndex)
+  set(li, 'opacity', l.opacity)
+  set(li, 'pointerEvents', l.pointerEvents)
+  // Side panels dim with a flat dark overlay rather than a filter, which would force a repaint every frame.
+  if (shade) {
+    set(shade, 'opacity', l.shade)
+    set(shade, 'display', l.shadeDisplay)
+  }
+}
+
+/** Starting positions written into the prerendered HTML, so the covers sit in place before any script runs. */
+function initialStyles(active: number, w: number) {
+  return cards.map((_, i) => {
+    const l = layout(i - active, w)
+    return {
+      li: { transform: l.transform, zIndex: l.zIndex, opacity: l.opacity, pointerEvents: l.pointerEvents || undefined } as CSSProperties,
+      shade: { opacity: l.shade, display: l.shadeDisplay || undefined } as CSSProperties,
+    }
+  })
+}
+
+/** Previous / next key beside the Open button: the carousel never depends on dragging. */
+function StepKey({ dir, disabled, onClick, label }: { dir: -1 | 1; disabled: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      // aria-disabled rather than disabled, so focus stays on the key when the carousel reaches its end.
+      onClick={disabled ? undefined : onClick}
+      aria-disabled={disabled || undefined}
+      aria-label={dir < 0 ? `Previous section${label ? `: ${label}` : ''}` : `Next section${label ? `: ${label}` : ''}`}
+      className="js-only key inline-flex size-11 shrink-0 items-center justify-center rounded-[6px] aria-disabled:opacity-40 lg:size-10"
+    >
+      <svg viewBox="0 0 10 10" aria-hidden className="size-3">
+        <path d={dir < 0 ? 'M6.5 1.5 3 5l3.5 3.5' : 'M3.5 1.5 7 5 3.5 8.5'} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+}
+
+function OpenLink({ id, label }: { id: string; label: string }) {
+  return (
+    <Link to={cardPath(id)} className="btn-ink inline-flex h-11 shrink-0 items-center rounded-[6px] px-4 text-[14px] font-medium lg:h-10 lg:px-5 lg:text-[15px]">
+      Open {label}
+    </Link>
+  )
+}
+
 /** Home view: name block, then every section as an album panel in a 3D carousel. */
-export function Shelf({ active, onActive, onOpen }: Props) {
+export function Shelf({ active, onActive }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const hero = useRef<HTMLDivElement>(null)
   /** Panel width, and whether panels are landscape (wide screens) or portrait (phones). */
   const [{ w, h, wide }, setSize] = useState({ w: 300, h: 375, wide: false })
+  /** False until the panels have been sized to the window; they fade in then, rather than jumping. */
+  const [measured, setMeasured] = useState(false)
+  const [initial] = useState(() => initialStyles(active, 300))
 
   // Scroll position; whole numbers are resting positions.
   // Glides (keys, clicks, wheel notches, snapping) hand each cover its destination once and let the GPU animate it.
@@ -125,6 +179,7 @@ export function Shelf({ active, onActive, onOpen }: Props) {
       nw = Math.round(Math.max(200, nw))
       const nh = Math.round(Math.max(nw * lo, Math.min(room, nw * hi)))
       setSize((prev) => (prev.w === nw && prev.h === nh && prev.wide === isWide ? prev : { w: nw, h: nh, wide: isWide }))
+      setMeasured(true)
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -224,7 +279,8 @@ export function Shelf({ active, onActive, onOpen }: Props) {
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           onClickCapture={onClickCapture}
-          className="relative mx-auto cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
+          data-measuring={measured ? undefined : ''}
+          className="shelf-stage relative mx-auto cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
           style={{ height: h + 64 }}
         >
           <ul className="absolute inset-x-0 top-4">
@@ -237,27 +293,35 @@ export function Shelf({ active, onActive, onOpen }: Props) {
                     items.current[i] = el
                   }}
                   className="absolute left-1/2 top-0 will-change-transform [backface-visibility:hidden] [contain:layout_style]"
-                  style={{ width: w }}
+                  style={{ width: w, ...initial[i].li }}
                 >
-                  <button
-                    type="button"
-                    tabIndex={front ? 0 : -1}
-                    onClick={() => (front ? onOpen(card.id) : onActive(i))}
-                    aria-label={front ? `Open ${card.label}` : `Show ${card.label}`}
+                  {/*
+                    Every cover is a link to its section, so they all work with JavaScript off.
+                    With it on, a side cover comes forward instead; side covers are hidden from screen readers and Tab,
+                    which use the Previous and Next keys and the section menu instead.
+                  */}
+                  <Link
+                    to={cardPath(card.id)}
+                    onClick={front ? undefined : (e) => (e.preventDefault(), onActive(i))}
+                    aria-hidden={front ? undefined : true}
+                    tabIndex={front ? undefined : -1}
                     aria-keyshortcuts={String(i + 1)}
                     className={`relative block w-full rounded-[16px] text-left ${front ? 'hover:[&>.panel]:-translate-y-1' : ''}`}
                     style={{ height: h }}
                     draggable={false}
                   >
-                    <Cover card={card} index={i} shape={wide ? 'wide' : 'tall'} still={i !== active} />
+                    {front && <span className="sr-only">Open </span>}
+                    {/* Remounts when a cover comes to the front, so its drawing plays from the start. */}
+                    <Cover key={front ? 'front' : 'side'} card={card} index={i} shape={wide ? 'wide' : 'tall'} still={!front} />
                     <span
                       aria-hidden
                       ref={(el) => {
                         shades.current[i] = el
                       }}
                       className="pointer-events-none absolute inset-0 rounded-[16px] bg-black opacity-0 will-change-[opacity]"
+                      style={initial[i].shade}
                     />
-                  </button>
+                  </Link>
                 </li>
               )
             })}
@@ -271,17 +335,24 @@ export function Shelf({ active, onActive, onOpen }: Props) {
         >
           <p
             aria-hidden
-            className={`flex items-center gap-2 whitespace-nowrap text-[12px] text-zinc-400 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
+            className={`js-only flex items-center gap-2 whitespace-nowrap text-[12px] text-zinc-500 transition-opacity duration-500 ${browsed ? 'opacity-0' : 'opacity-100'}`}
           >
             <svg viewBox="0 0 10 10" className="size-2"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Drag or swipe to browse
             <svg viewBox="0 0 10 10" className="size-2"><path d="M3.5 1.5 7 5 3.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </p>
 
-          <button type="button" onClick={() => onOpen(current.id)} className={`btn-ink inline-flex h-8 shrink-0 items-center rounded-[6px] px-4 text-[13px] font-medium lg:h-10 lg:px-5 lg:text-[15px] ${wide ? 'ml-auto' : ''}`}>
-            Open {current.label}
-          </button>
+          <div className={`flex items-center gap-2 ${wide ? 'ml-auto' : ''}`}>
+            {/* Previous / Next need JavaScript; without it they are hidden (index.html) and the section menu does the job. */}
+            <StepKey dir={-1} disabled={nearest === 0} onClick={() => onActive(clamp(nearest - 1))} label={nearest > 0 ? cards[nearest - 1].label : ''} />
+            {!wide && <OpenLink id={current.id} label={current.label} />}
+            <StepKey dir={1} disabled={nearest === last} onClick={() => onActive(clamp(nearest + 1))} label={nearest < last ? cards[nearest + 1].label : ''} />
+            {wide && <OpenLink id={current.id} label={current.label} />}
+          </div>
         </div>
+        <p className="sr-only" aria-live="polite">
+          {`${current.label}, ${nearest + 1} of ${cards.length}`}
+        </p>
       </section>
 
       <PhoneBio />
