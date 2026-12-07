@@ -62,6 +62,19 @@ const Dot = ({ className }: { className: string }) => (
 
 type Pt = [number, number]
 
+/** Small words in a drawing, each on a halo of the panel color so lines behind it don't cut through the letters. */
+function Labels({ items }: { items: [string, number, number, ('start' | 'middle' | 'end')?][] }) {
+  return (
+    <Layer className="m-label">
+      {items.map(([t, x, y, anchor = 'middle']) => (
+        <text key={t} x={x} y={y} textAnchor={anchor} fontSize="11" fill="currentColor" stroke="var(--m-bg)" strokeWidth="5" paintOrder="stroke">
+          {t}
+        </text>
+      ))}
+    </Layer>
+  )
+}
+
 /** Hairline edges ("a-b") and small round nodes: the one drawing style every panel shares. */
 function Graph({ nodes, edges, ring = [] }: { nodes: Record<string, Pt>; edges: string[]; ring?: string[] }) {
   return (
@@ -98,12 +111,7 @@ function SolvTrace() {
           <circle cx={solv.tc[0]} cy={solv.tc[1]} r="4.5" fill="var(--m-accent)" stroke="none" />
         </Layer>
       </Reveal>
-      {/* The label sits on a halo of the panel color, so lines behind it don't cut through the letters. */}
-      <Layer className="m-label">
-        <text x={solv.tc[0]} y={solv.tc[1] + 30} textAnchor="middle" fontSize="11" fill="currentColor" stroke="var(--m-bg)" strokeWidth="5" paintOrder="stroke">
-          Tornado Cash
-        </text>
-      </Layer>
+      <Labels items={[['Attacker', solv.w1[0], solv.w1[1] + 26, 'start'], ['Tornado Cash', solv.tc[0], solv.tc[1] + 30]]} />
       {[1, 2, 3, 4].map((n) => (
         <Dot key={n} className={`m-solv m-solv-${n}`} />
       ))}
@@ -122,6 +130,7 @@ function Page() {
           <line key={y} x1="95" y1={y} x2={end} y2={y} />
         ))}
       </Layer>
+      <Labels items={[['Intel brief', 150, 33], ['Key judgment', 150, 278]]} />
       <Mark x={150} y={135} size={110} h={9} className="m-highlight">
         <rect x="-55" y="-4.5" width="110" height="9" rx="2" fill="var(--m-accent)" opacity="0.85" />
       </Mark>
@@ -142,6 +151,7 @@ function Timeline() {
           <circle key={x} cx={x} cy="150" r="9" fill="var(--m-bg)" />
         ))}
       </Layer>
+      <Labels items={[['Now', 30, 178], ['ROCCA', 110, 128], ['PAE', 170, 128], ['CrowdStrike', 230, 128]]} />
       <Dot className="m-timeline" />
     </>
   )
@@ -157,6 +167,7 @@ function Groups() {
   return (
     <>
       <Graph nodes={nodes} edges={['h1-h2', 'h1-a1', 'h1-a2', 'h1-a3', 'h1-a4', 'h2-b1', 'h2-b2', 'h2-b3', 'h2-b4']} />
+      <Labels items={[['Defense', 105, 185], ['Blockchain', 200, 185]]} />
       <Dot className="m-shuttle" />
     </>
   )
@@ -174,6 +185,7 @@ function Semesters() {
           <rect key={`${c}-${r}`} x={x(c)} y={y(r)} width="18" height="18" rx="2" fill={c < 2 ? 'currentColor' : 'none'} stroke={c < 2 ? 'none' : 'currentColor'} />
         ))}
       </Layer>
+      <Labels items={[['Done', x(1), 82], ['Now', x(2) + 9, 82], ['2029', x(7) + 9, 82]]} />
       {[0, 1, 2, 3].map((r) => (
         <Mark key={r} x={x(2) + 9} y={y(r) + 9} size={18} className={`m-fill m-fill-${r}`}>
           <rect x="-9" y="-9" width="18" height="18" rx="2" fill="var(--m-accent)" />
@@ -193,6 +205,7 @@ function Faders() {
           <line key={y} x1="40" y1={y} x2="260" y2={y} />
         ))}
       </Layer>
+      <Labels items={['OSINT', 'Forensics', 'Data', 'Research', 'AI'].map((t, i) => [t, 40, rows[i] - 10, 'start'] as [string, number, number, 'start'])} />
       {rows.map((y, i) => (
         <Mark key={y} y={y} size={16} className={`m-fader m-fader-${i} text-[var(--m-line)]`}>
           <circle r="7" fill={i === 2 ? 'var(--m-accent)' : 'var(--m-bg)'} stroke={i === 2 ? 'none' : 'currentColor'} strokeWidth="1.25" />
@@ -207,6 +220,7 @@ function Message() {
   return (
     <>
       <Graph nodes={{ c: [55, 95], a: [45, 190], d: [110, 250], b: [235, 140] }} edges={['c-b', 'a-b', 'd-b']} ring={['b']} />
+      <Labels items={[['Email', 55, 78], ['LinkedIn', 45, 216], ['GitHub', 110, 276], ['Inbox', 235, 170]]} />
       <Dot className="m-send" />
     </>
   )
