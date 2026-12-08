@@ -1,4 +1,5 @@
 import { memo, type CSSProperties, type ReactNode } from 'react'
+import trackerBadge from '../assets/adversary-tracker-badge.webp'
 import type { Card } from '../library'
 import { pad2 } from './primitives'
 
@@ -127,8 +128,20 @@ function SolvTrace() {
 }
 
 function Tracker({ iconOnly = false }: { iconOnly?: boolean } = {}) {
+  if (!iconOnly) {
+    return (
+      <img
+        src={trackerBadge}
+        alt=""
+        width="768"
+        height="768"
+        draggable={false}
+        className="tracker-badge absolute inset-[18%] w-[64%] rounded-[2cqw]"
+      />
+    )
+  }
   return (
-    <Layer className="tracker-mark" viewBox={iconOnly ? '54 54 192 192' : undefined}>
+    <Layer className="tracker-mark" viewBox="54 54 192 192">
       <rect x="54" y="54" width="192" height="192" rx="6" fill={ink.bg} stroke="none" />
       {/* The A's crossbar doubles as the top of the T. */}
       <g stroke={ink.accent} strokeWidth="8">
