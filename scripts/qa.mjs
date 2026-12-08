@@ -233,6 +233,8 @@ async function runViewport(browser, vp) {
     await shot(id)
     for (const msg of await horizontalOverflow(page)) fail(vp.name, `#${id}: ${msg}`)
     for (const msg of await overlappingText(page, 'main')) fail(vp.name, `#${id} text overlap: ${msg}`)
+    // The window always fits the screen; only the content pane scrolls, even with every row open.
+    { const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight); if (h > 1) fail(vp.name, `#${id}: page is ${h}px taller than the screen with rows open`) }
     // Close them again with x (toggle all) twice: open all, then close all.
     if (rows.length) {
       await page.keyboard.press('x')

@@ -17,7 +17,7 @@ interface Look {
 const ink: Look = { bg: '#1c1b19', ink: '#f6f4f0', num: '#a3e635', accent: '#a3e635', line: 'rgba(246, 244, 240, 0.42)' }
 const paper: Look = { bg: '#f6f4f0', ink: '#1c1b19', num: '#4d7c0f', accent: '#5b9a0c', line: 'rgba(28, 27, 25, 0.38)' }
 const stone: Look = { bg: '#cfcac1', ink: '#1c1b19', num: '#3f6212', accent: '#4d7c0f', line: 'rgba(28, 27, 25, 0.42)' }
-const looks: Record<string, Look> = { research: ink, intelligence: stone, writing: stone, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
+const looks: Record<string, Look> = { research: ink, intelligence: stone, writing: paper, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
 
 /** The still part of a drawing: a full-size SVG on a shared 300 x 300 grid. */
 function Layer({ className = '', style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {

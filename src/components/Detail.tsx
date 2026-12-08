@@ -119,7 +119,7 @@ function DataTable({ table }: { table: Table }) {
 
 function DesktopTable({ table }: { table: Table }) {
   return (
-    <div className="-mx-1 hidden py-1 sm:block">
+    <div className="relative -mx-1 hidden py-1 sm:block">
       <table className="w-full border-collapse text-left text-[13.5px] leading-snug">
         <caption className="sr-only">{table.caption}</caption>
         <thead>
