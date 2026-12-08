@@ -330,12 +330,26 @@
   .m-solv-3 { animation-name: m-solv-3; }
   .m-solv-4 { animation-name: m-solv-4; }
   .m-solv-lit { opacity: 1; animation: m-solv-lit 5s ease-out; }
-  /* Adversary Tracker: three of the five sources reach the group, then their paths light up. */
-  .m-trk { transform: translate(71.67cqw, 50cqw); opacity: 0; animation-duration: 3.6s; animation-timing-function: ease-in-out; }
-  .m-trk-1 { animation-name: m-trk-1; }
-  .m-trk-2 { animation-name: m-trk-2; }
-  .m-trk-3 { animation-name: m-trk-3; }
-  .m-trk-lit { opacity: 1; animation: m-trk-lit 3.6s ease-out; }
+  .tracker-wordmark {
+    position: absolute;
+    inset: 15%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-inline: 8cqw;
+    border-radius: 1.75cqw;
+    background: #123a35;
+    color: #f6f4f0;
+    font: 400 9.5cqw/1 Georgia, serif;
+    white-space: nowrap;
+  }
+  .panel:not([data-sm]) .tracker-wordmark {
+    scale: 0.92;
+  }
+  .tracker-wordmark strong {
+    font-size: 13.6cqw;
+    letter-spacing: -0.035em;
+  }
   /* Writing: one line gets highlighted, left to right. */
   .m-highlight { transform-origin: 0 50%; animation: m-highlight 1.2s cubic-bezier(0.22, 0.61, 0.36, 1); }
   /* Upcoming: "now" stops at each date and ends on the last. */
@@ -411,27 +425,6 @@
 }
 @keyframes m-solv-lit {
   0%, 60% { opacity: 0; }
-}
-/* Adversary Tracker grid points, in cqw: sources 1 (16.67, 20), 3 (16.67, 50), 4 (16.67, 65); Lazarus (71.67, 50) */
-@keyframes m-trk-1 {
-  0% { transform: translate(16.67cqw, 20cqw); opacity: 1; }
-  40% { transform: translate(71.67cqw, 50cqw); opacity: 1; }
-  48%, 100% { transform: translate(71.67cqw, 50cqw); opacity: 0; }
-}
-@keyframes m-trk-2 {
-  0%, 15% { transform: translate(16.67cqw, 50cqw); opacity: 0; }
-  15.5% { transform: translate(16.67cqw, 50cqw); opacity: 1; }
-  55% { transform: translate(71.67cqw, 50cqw); opacity: 1; }
-  63%, 100% { transform: translate(71.67cqw, 50cqw); opacity: 0; }
-}
-@keyframes m-trk-3 {
-  0%, 30% { transform: translate(16.67cqw, 65cqw); opacity: 0; }
-  30.5% { transform: translate(16.67cqw, 65cqw); opacity: 1; }
-  70% { transform: translate(71.67cqw, 50cqw); opacity: 1; }
-  78%, 100% { transform: translate(71.67cqw, 50cqw); opacity: 0; }
-}
-@keyframes m-trk-lit {
-  0%, 72% { opacity: 0; }
 }
 @keyframes m-highlight {
   from { transform: scaleX(0); }
