@@ -126,20 +126,20 @@ export const sections: Section[] = [
         role: 'Independent build · Python, Gemini, GitHub Actions',
         dates: 'Dec 2026',
         bullets: [
-          'Built a weekly intelligence pipeline that tracks Lazarus Group across 14 security publishers and 20 web searches',
+          'Built an intelligence pipeline that runs every two weeks and tracks Lazarus Group across 14 security publishers and 20 web searches',
           'Quotes every sentence word for word from its linked source and pulls checksum-validated indicators, crypto wallets included',
-          'Opens each week’s draft as a GitHub pull request; I write the judgments, the tool does the collection and evidence',
+          'Opens each draft as a GitHub pull request; I write the judgments, the tool does the collection and evidence',
         ],
         writeup: [
-          'Adversary Tracker follows one threat group, North Korea’s Lazarus Group, and drafts a weekly intelligence report for me to finish.',
-          'Every Monday it reads 14 security publishers and runs 20 web searches. It keeps only articles where the group is the actor and quotes them word for word, each linked to its source. Government sources come first, then research firms, then the press. Copies of the same story are collapsed under “Also reported by,” and opinion columns are flagged.',
+          'Adversary Tracker follows one threat group, North Korea’s Lazarus Group, and drafts an intelligence report every two weeks for me to finish.',
+          'Every other Monday it reads 14 security publishers and runs 20 web searches. It keeps only articles where the group is the actor and quotes them word for word, each linked to its source. Government sources come first, then research firms, then the press. Copies of the same story are collapsed under “Also reported by,” and opinion columns are flagged.',
           'It pulls the indicators too: attacker domains and IPs, file hashes, CVEs checked against the CVE list, and crypto wallet addresses validated by their checksums. News sites, block explorers and file-sharing services stay out of the table. It tags MITRE ATT&CK techniques only where the group itself is the one acting.',
           'GitHub Actions runs it on a schedule and opens the draft as a pull request. The Bottom Line, Key Judgments and Outlook are mine to write. The tool’s job is the evidence. The conclusions are mine.',
           'I built it in December 2026 in Python, with Gemini, the Brave Search API and GitHub Actions.',
         ],
         links: [
           { label: 'Code on GitHub', href: 'https://github.com/LukasDerasmo/adversary-tracker' },
-          { label: 'A real weekly draft', href: 'https://github.com/LukasDerasmo/adversary-tracker/blob/main/reports/drafts/2026-12-08-lazarus-group.md' },
+          { label: 'A real report draft', href: 'https://github.com/LukasDerasmo/adversary-tracker/blob/main/reports/drafts/2026-12-08-lazarus-group.md' },
         ],
       },
       {
@@ -274,7 +274,7 @@ export const sections: Section[] = [
  */
 export const reports: { title: string; date: string; href: string }[] = [
   {
-    title: 'Lazarus Group weekly draft',
+    title: 'Lazarus Group report draft',
     date: 'Dec 8, 2026',
     href: 'https://github.com/LukasDerasmo/adversary-tracker/blob/main/reports/drafts/2026-12-08-lazarus-group.md',
   },

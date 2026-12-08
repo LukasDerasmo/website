@@ -49,7 +49,7 @@ const descriptions: Record<string, string> = {
   research:
     'Investigations and research by Lukas Derasmo: a Solv Protocol exploit post-mortem, Beijing’s pressure on Hong Kong and Taiwan, and credit card fraud detection.',
   intelligence:
-    'Adversary Tracker drafts a weekly Lazarus Group intelligence report. It found 89% of a month’s real stories; Gemini with Google Search found 15%.',
+    'Adversary Tracker drafts a Lazarus Group intelligence report every two weeks. It found 89% of a month’s real stories; Gemini with Google Search found 15%.',
   writing: 'Posts and reports by Lukas Derasmo.',
   upcoming: 'Lined up next: Intelligence Launch Intern at CrowdStrike for Summer 2027, the ROCCA Lab at Vanderbilt, and Pi Alpha Epsilon.',
   organizations: 'Lukas Derasmo’s roles at the Vanderbilt National Defense Society and Vanderbilt Blockchain, plus memberships.',
