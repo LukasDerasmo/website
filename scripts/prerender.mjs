@@ -11,7 +11,7 @@ process.env.NODE_ENV ??= 'production'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const ssrDir = join(root, 'dist-ssr')
-const { render, allRoutes, metaFor, pathOf, posts, profile, SITE } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
+const { render, allRoutes, metaFor, movedTo, pathOf, posts, profile, SITE } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -56,6 +56,15 @@ for (const route of routes) {
 }
 write(join(dist, '404.html'), page({ kind: 'missing' }))
 
+// Old section addresses: a small page that sends visitors (and search engines) to the new one, so old links never hit a 404.
+for (const [from, to] of Object.entries(movedTo)) {
+  const url = `${SITE}/${to}/`
+  write(
+    join(dist, from, 'index.html'),
+    `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<title>Moved</title>\n<link rel="canonical" href="${url}" />\n<meta name="robots" content="noindex" />\n<meta http-equiv="refresh" content="0; url=/${to}/" />\n<script>location.replace('/${to}/' + location.hash)</script>\n</head>\n<body><p>This page moved to <a href="/${to}/">${url}</a>.</p></body>\n</html>\n`,
+  )
+}
+
 // Sitemap: every page, with post dates as last-modified.
 const urls = routes.map((r) => {
   const m = metaFor(r)
@@ -96,4 +105,4 @@ ${items.join('\n')}
 write(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 
 rmSync(ssrDir, { recursive: true, force: true })
-console.log(`prerendered ${routes.length} pages + 404.html, sitemap.xml (${routes.length} urls), rss.xml (${posts.length} posts)`)
+console.log(`prerendered ${routes.length} pages + 404.html, ${Object.keys(movedTo).length} redirects, sitemap.xml (${routes.length} urls), rss.xml (${posts.length} posts)`)

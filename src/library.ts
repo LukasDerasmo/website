@@ -13,7 +13,7 @@ export interface Card {
 
 const entryCards: Card[] = sections.map((s) => ({ id: s.id, label: s.label, kind: 'entries' as const, section: s }))
 
-/** Writing sits right after Projects, and only appears once there's a published post. */
+/** Writing sits right after Research, and only appears once there's a published post. */
 export const cards: Card[] = [
   entryCards[0],
   ...(posts.length ? [{ id: 'writing', label: 'Writing', kind: 'writing' as const }] : []),

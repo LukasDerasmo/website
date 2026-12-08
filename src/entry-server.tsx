@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { posts } from 'virtual:posts'
 import App from './App'
 import { profile } from './data'
-import { allRoutes, metaFor, pathOf, SITE, type Route } from './routes'
+import { allRoutes, metaFor, movedTo, pathOf, SITE, type Route } from './routes'
 
 export function render(route: Route): string {
   return renderToString(
@@ -14,4 +14,4 @@ export function render(route: Route): string {
   )
 }
 
-export { allRoutes, metaFor, pathOf, posts, profile, SITE }
+export { allRoutes, metaFor, movedTo, pathOf, posts, profile, SITE }

@@ -52,14 +52,15 @@ export const profile = {
 
 /**
  * Sections that open to a list of entries, in the order a recruiter should see them.
- * Projects: investigations, research and data work, newest and strongest first.
+ * Research: investigations, research and data work, newest and strongest first.
+ * Intelligence: the Adversary Tracker tool (its finished reports are listed below it, from `reports`).
  * Upcoming: roles already lined up.
  * Organizations: roles in clubs and societies (memberships are listed below).
  */
 export const sections: Section[] = [
   {
-    id: 'projects',
-    label: 'Projects',
+    id: 'research',
+    label: 'Research',
     entries: [
       {
         id: 'solv',
@@ -116,77 +117,87 @@ export const sections: Section[] = [
     ],
   },
   {
-    id: 'adversary-tracker',
-    label: 'Adversary Tracker',
+    id: 'intelligence',
+    label: 'Intelligence',
     entries: [
       {
         id: 'tracker-what',
-        org: 'What it does',
-        role: 'A weekly Lazarus Group report, drafted for an analyst to finish',
-        dates: 'Runs every Monday',
+        org: 'Adversary Tracker',
+        role: 'Independent build · Python, Gemini, GitHub Actions',
+        dates: 'Dec 2026',
         bullets: [
-          'Built a tool that drafts a weekly intelligence report on Lazarus Group from 14 security publishers and 20 web searches',
-          'Every claim is a word-for-word quote with a link to its source, plus checked indicators and MITRE ATT&CK techniques',
+          'Built a weekly intelligence pipeline that tracks Lazarus Group across 14 security publishers and 20 web searches',
+          'Quotes every sentence word for word from its linked source and pulls checksum-validated indicators, crypto wallets included',
+          'Opens each week’s draft as a GitHub pull request; I write the judgments, the tool does the collection and evidence',
         ],
         writeup: [
-          'Adversary Tracker follows one threat group, Lazarus Group, the North Korean state hackers, and drafts a weekly intelligence report for an analyst to finish.',
-          'Every Monday it reads 14 security publishers and runs 20 web searches. It keeps only articles where Lazarus is the actor, and quotes each one word for word with a link to the source. It also pulls checked indicators (hashes, domains, CVEs) and MITRE ATT&CK techniques.',
-          'A GitHub Actions workflow runs it on a schedule and opens the draft as a pull request. The tool does the collection and the evidence. The analyst writes the judgments.',
+          'Adversary Tracker follows one threat group, North Korea’s Lazarus Group, and drafts a weekly intelligence report for me to finish.',
+          'Every Monday it reads 14 security publishers and runs 20 web searches. It keeps only articles where the group is the actor and quotes them word for word, each linked to its source. Government sources come first, then research firms, then the press. Copies of the same story are collapsed under “Also reported by,” and opinion columns are flagged.',
+          'It pulls the indicators too: attacker domains and IPs, file hashes, CVEs checked against the CVE list, and crypto wallet addresses validated by their checksums. News sites, block explorers and file-sharing services stay out of the table. It tags MITRE ATT&CK techniques only where the group itself is the one acting.',
+          'GitHub Actions runs it on a schedule and opens the draft as a pull request. The Bottom Line, Key Judgments and Outlook are mine to write. The tool’s job is the evidence. The conclusions are mine.',
+          'I built it in December 2026 in Python, with Gemini, the Brave Search API and GitHub Actions.',
         ],
         links: [
           { label: 'Code on GitHub', href: 'https://github.com/LukasDerasmo/adversary-tracker' },
-          { label: 'A sample weekly draft', href: 'https://github.com/LukasDerasmo/adversary-tracker/pull/26' },
+          { label: 'A real weekly draft', href: 'https://github.com/LukasDerasmo/adversary-tracker/blob/main/reports/drafts/2026-12-08-lazarus-group.md' },
         ],
       },
       {
-        id: 'tracker-vs-llm',
-        org: 'Tool vs plain LLM search',
-        role: '30 days of Lazarus reporting, scored against the same answer key',
-        dates: '9 real stories',
-        bullets: ['Found 8 of 9 real Lazarus stories in a month, against 19% for Gemini with Google Search grounding'],
+        id: 'tracker-versus',
+        org: 'Tool vs. AI search',
+        role: 'Head-to-head on 30 days of Lazarus reporting',
+        dates: 'Dec 2026',
+        bullets: [
+          'Found 89% of the month’s real Lazarus stories; Gemini with Google Search found 15%',
+          '95% of what it kept was about the group, against 78% for plain search',
+          'Every quote matches its source word for word; none of plain search’s did',
+        ],
         writeup: [
-          'The baseline is Gemini with Google Search grounding, asked the question an analyst would type, sampled 3 times. Both are scored against the same answer key: 9 stories a human picked as the month’s real Lazarus news.',
+          'I compared it with what most people would do: ask Gemini, with Google Search turned on, the question an analyst would type, sampled 3 times. Both were scored against the same answer key, 9 stories I picked by hand as the month’s real Lazarus news. The numbers come from the live eval run on December 8, 2026, covering the 30 days of reporting before that date.',
           {
-            caption: 'Adversary Tracker compared with plain LLM search',
-            head: ['Measure', 'Adversary Tracker', 'Plain LLM search'],
+            caption: 'Adversary Tracker compared with Gemini and Google Search',
+            head: ['Measure', 'Adversary Tracker', 'Gemini + Google Search'],
             rows: [
-              ['Real stories found (recall)', '89% (8 of 9)', '19% (mean of 33%, 22%, 0%)'],
-              ['Items actually about the group (precision)', '94%*', '67%'],
-              ['Quotes found word for word in the cited source', '100% (enforced)', '0%'],
-              ['Cited source names the group', '100% (enforced)', '86%'],
-              ['Wikipedia or profile pages cited as news', '0', '1'],
-              ['Checked ATT&CK IDs and indicators', 'Yes', 'No'],
+              ['Real stories found', '89% (8 of 9)', '15%'],
+              ['Kept items actually about the group', '95%', '78%'],
+              ['Quotes found word for word in the cited source', '100%', '0%'],
+              ['Reference pages (Wikipedia, profiles) cited as news', '0', '3'],
+              ['Checked ATT&CK techniques and indicators', 'Yes', 'No'],
             ],
           },
-          'Plain search kept landing on the one big headline, the DOJ and FBI action on the $6.3B Binance theft. It missed the vendor research from Unit 42, Cisco Talos, Microsoft, AhnLab and Arctic Wolf. It also can’t show that its sentences came from its sources.',
-          'Plain search was never told to quote word for word, so its 0% is what you get by default. With that instruction it could score higher. Recall is the fairest comparison.',
-          '* 88% as first scored. 94% after one unreviewed article (crypto.news on the stolen Binance funds moving) was labeled relevant under the answer key’s existing rule.',
+          'Across the three most recent eval runs, plain search found 22%, 19% and 15% of the stories. The tool found 89% each time. Plain search kept landing on the one big headline, the Justice Department’s action on the Binance theft, and missed the vendor research from Unit 42, Cisco Talos, Microsoft, AhnLab and Arctic Wolf.',
+          'One caveat: plain search was never told to quote word for word, so its 0% is what you get by default. With that instruction it could score higher. Recall is the fairest comparison.',
         ],
+        links: [{ label: 'The eval run behind these numbers', href: 'https://github.com/LukasDerasmo/adversary-tracker/actions/runs/47998537074' }],
       },
       {
         id: 'tracker-tested',
         org: 'How it was tested',
-        role: 'An answer key, a six-check scorecard and 163 offline tests',
-        dates: '163 offline tests',
-        bullets: ['Raised precision from 62% to 94% and cut model errors from 52% to 0%, measured against a hand-built answer key'],
+        role: 'Answer key, scorecard and live reruns',
+        dates: 'Dec 2026',
+        bullets: [
+          'Scored every change against a hand-built answer key with six pass/fail checks; all six pass on the latest live run',
+          'Took precision from 62% to 95% and model errors from 52% to 2%',
+          '186 offline tests, plus an independent review of the scoring itself',
+        ],
         writeup: [
-          'The answer key is a file of 9 real stories from the 30 days before Dec 8, 2026, plus labels for articles that are off-topic. Each run is scored on six checks, each with a target.',
+          'Every change was tested the same way: a live run over the 30 days before December 8, 2026, scored against the answer key on six checks. The latest run passes all six.',
           {
-            caption: 'Scorecard for the final evaluation run',
+            caption: 'Scorecard for the latest live eval run',
             head: ['Check', 'Result', 'Target'],
             rows: [
-              ['Recall', '89%', '80% or more'],
-              ['Precision', '94%, 0 known-irrelevant kept', '90% or more'],
-              ['Indicator integrity', '9 of 9 verbatim, 0 fake CVEs, 0 benign platforms listed as IOCs', '100%'],
-              ['Model errors', '0 of 45 calls rejected', 'Under 15%'],
+              ['Recall', '8 of 9 stories (89%)', 'At least 80%'],
+              ['Precision', '19 of 20 kept articles relevant (95%)', 'At least 90%'],
+              ['Indicator integrity', '5 of 5 verbatim, no fake CVEs, no benign sites', '100%'],
+              ['Model errors', '1 of 48 calls rejected (2%)', 'Under 15%'],
               ['What’s New', '8 of 8 stories have a verified quote, grouped by story', 'All'],
-              ['Runtime', '11.5 min, 20 searches, 45 model calls', 'Under 15 min'],
+              ['Runtime', '12.3 minutes, 20 searches, 48 model calls', 'Under 15 minutes'],
             ],
           },
-          'From the first measured run to the final one, precision rose from 62% to 94% and model errors fell from 52% to 0%. There are 163 offline tests. Each fix was re-run live against the answer key, and an independent review pass checked the scoring.',
-          'The limits. Precision moves a few points from run to run, because the model reads the same article slightly differently each time. The one missed story, a CYFIRMA report, was never found by any source. The same code on a second group, Volt Typhoon, found 0 of 4 stories, so for now it’s tuned for Lazarus.',
+          'From the first measured run to the latest, precision went from 62% to 95% and model errors from 52% to 2%. There are 186 offline tests, and an independent review pass checked the scoring itself.',
+          'It has limits. Precision moves a few points between runs, because the model reads the same article slightly differently each time. One story, a CYFIRMA report, was never found by any source. On a second group, Volt Typhoon, it found 0 of 4 stories, so for now it’s tuned for Lazarus.',
         ],
-        links: [{ label: 'The evaluation run', href: 'https://github.com/LukasDerasmo/adversary-tracker/actions/runs/47993620054' }],
+        links: [{ label: 'The eval run', href: 'https://github.com/LukasDerasmo/adversary-tracker/actions/runs/47998537074' }],
       },
     ],
   },
@@ -255,6 +266,18 @@ export const sections: Section[] = [
     ],
   },
 
+]
+
+/**
+ * Intelligence reports, newest first, listed under the Adversary Tracker rows. While the list is empty its heading is hidden.
+ * Add one line per report: its title, date and where it's published.
+ */
+export const reports: { title: string; date: string; href: string }[] = [
+  {
+    title: 'Lazarus Group weekly draft',
+    date: 'Dec 8, 2026',
+    href: 'https://github.com/LukasDerasmo/adversary-tracker/blob/main/reports/drafts/2026-12-08-lazarus-group.md',
+  },
 ]
 
 /** Clubs and societies without a separate role write-up. */

@@ -5,7 +5,7 @@ import { Cover } from './Cover'
 import { BackBar, External, Link } from './Link'
 import { pad2 } from './primitives'
 
-/** The Writing section: published posts, newest first, laid out like the Projects rows. */
+/** The Writing section: published posts, newest first, laid out like the Research rows. */
 export function PostList() {
   return (
     <ol>

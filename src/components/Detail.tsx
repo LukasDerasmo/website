@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { education, honors, memberships, toolkit, type Entry, type Table } from '../data'
+import { education, honors, memberships, reports, toolkit, type Entry, type Table } from '../data'
 import type { Card } from '../library'
 import { ContactRows } from './Contact'
 import { Cover } from './Cover'
@@ -27,14 +27,22 @@ function SubHead({ children }: { children: string }) {
   return <div className="bevel-strip groove px-5 py-2 text-[11px] font-medium text-zinc-500">{children}</div>
 }
 
-/** Plain numbered rows: a title and an optional note on the right. */
-function PlainRows({ rows }: { rows: { title: string; note?: string }[] }) {
+/** Plain numbered rows: a title (a link when it has an address) and an optional note on the right. */
+function PlainRows({ rows }: { rows: { title: string; note?: string; href?: string }[] }) {
   return (
     <ol>
       {rows.map((r, i) => (
         <li key={r.title} className={`grid grid-cols-[28px_1fr_auto] items-baseline gap-3 px-5 py-3 ${i > 0 ? 'groove' : ''}`}>
           <span aria-hidden className="text-[13px] text-num tnum">{pad2(i + 1)}</span>
-          <span className="letterpress min-w-0 text-[15px] font-medium text-zinc-900">{r.title}</span>
+          <span className="letterpress min-w-0 text-[15px] font-medium text-zinc-900">
+            {r.href ? (
+              <External href={r.href} className="hit underline decoration-zinc-400 underline-offset-[3px] hover:decoration-zinc-900">
+                {r.title}
+              </External>
+            ) : (
+              r.title
+            )}
+          </span>
           <span className="text-[12px] text-zinc-500">{r.note}</span>
         </li>
       ))}
@@ -171,6 +179,7 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index'>) {
     case 'entries':
       return (
         <>
+          {card.id === 'intelligence' && <SubHead>Adversary Tracker tool</SubHead>}
           <ol>
             {card.section!.entries.map((e, i) => (
               <Track
@@ -188,6 +197,12 @@ function TrackList({ card, open, selected, onToggle }: Omit<Props, 'index'>) {
               </Track>
             ))}
           </ol>
+          {card.id === 'intelligence' && reports.length > 0 && (
+            <>
+              <SubHead>Intelligence reports</SubHead>
+              <PlainRows rows={reports.map((r) => ({ title: r.title, note: r.date, href: r.href }))} />
+            </>
+          )}
           {card.id === 'organizations' && (
             <>
               <SubHead>Memberships</SubHead>

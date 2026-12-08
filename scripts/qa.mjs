@@ -25,10 +25,9 @@ const VIEWPORTS = [
   { name: 'phone-320', width: 320, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ]
 
-const CARDS = ['projects', 'adversary-tracker', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
+const CARDS = ['research', 'intelligence', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
 const key = (id) => String(CARDS.indexOf(id) + 1)
-const LABELS = { 'adversary-tracker': 'Adversary Tracker' }
-const title = (id) => LABELS[id] ?? id[0].toUpperCase() + id.slice(1)
+const title = (id) => id[0].toUpperCase() + id.slice(1)
 const FIRST = title(CARDS[0])
 const SECOND = title(CARDS[1])
 
@@ -198,11 +197,17 @@ async function runViewport(browser, vp) {
   const live = await page.$$eval('section[aria-label="Sections"] li .panel', (els) => els.filter((e) => !e.hasAttribute('data-still')).length)
   if (live !== 1) fail(vp.name, `expected exactly one animating panel, got ${live}`)
 
-  // Old links (hash links, and the merged sections) land on Projects' own address.
-  for (const old of ['/#investigations', '/#projects', '/investigations/']) {
+  // Old links (hash links, and old section addresses) land on Research's own address.
+  for (const old of ['/#investigations', '/#projects', '/investigations/', '/projects/']) {
     await page.goto(BASE + old, { waitUntil: 'networkidle0' })
     await sleep(300)
-    if ((await currentView(page)).path !== '/projects/') fail(vp.name, `${old} did not redirect to /projects/`)
+    if ((await currentView(page)).path !== '/research/') fail(vp.name, `${old} did not redirect to /research/`)
+  }
+  // Intelligence's earlier addresses.
+  for (const old of ['/adversary-tracker/', '/tracker/']) {
+    await page.goto(BASE + old, { waitUntil: 'networkidle0' })
+    await sleep(300)
+    if ((await currentView(page)).path !== '/intelligence/') fail(vp.name, `${old} did not redirect to /intelligence/`)
   }
   await page.goto(BASE + '/', { waitUntil: 'networkidle0' })
   await sleep(300)
@@ -279,7 +284,7 @@ async function runViewport(browser, vp) {
   // Deep link straight to a card.
   await page.goto(BASE + '/#research', { waitUntil: 'networkidle0' })
   await sleep(200)
-  { const v = await currentView(page); if (!v.h1.includes('Projects') || v.path !== '/projects/') fail(vp.name, 'old link /#research did not land on Projects') }
+  { const v = await currentView(page); if (!v.h1.includes('Research') || v.path !== '/research/') fail(vp.name, 'old link /#research did not land on Research') }
 
   // Cold loads of every page's own address.
   for (const id of CARDS) {
@@ -328,7 +333,7 @@ async function runViewport(browser, vp) {
 
   // ---- Tap targets on touch screens ----
   if (vp.hasTouch) {
-    for (const path of ['/', '/projects/', '/contact/']) {
+    for (const path of ['/', '/research/', '/intelligence/', '/contact/']) {
       await page.goto(BASE + path, { waitUntil: 'networkidle0' })
       await sleep(200)
       for (const t of await smallTargets(page)) fail(vp.name, `${path} tap target under 44px: ${t}`)

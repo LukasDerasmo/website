@@ -10,9 +10,10 @@ export type Route = { kind: 'home' } | { kind: 'card'; id: string } | { kind: 'p
 export const postBySlug = new Map(posts.map((p) => [p.slug, p]))
 
 /** Old section links that now live inside another card. */
-const movedTo: Record<string, string> = { investigations: 'projects', research: 'projects' }
+/** Old section addresses and where that content lives now. The build writes a redirect page at each one. */
+export const movedTo: Record<string, string> = { projects: 'research', investigations: 'research', tracker: 'intelligence', 'adversary-tracker': 'intelligence' }
 
-/** "/projects/" to a route. Trailing slash optional, so "/projects" works too. */
+/** "/research/" to a route. Trailing slash optional, so "/research" works too. */
 export function parsePath(pathname: string): Route {
   const parts = decodeURIComponent(pathname).split('/').filter(Boolean)
   if (parts.length === 0) return { kind: 'home' }
@@ -45,10 +46,10 @@ export function allRoutes(): Route[] {
 }
 
 const descriptions: Record<string, string> = {
-  projects:
+  research:
     'Investigations and research by Lukas Derasmo: a Solv Protocol exploit post-mortem, Beijing’s pressure on Hong Kong and Taiwan, and credit card fraud detection.',
-  'adversary-tracker':
-    'Adversary Tracker drafts a weekly Lazarus Group report from 14 security publishers. It found 8 of 9 real stories in a month; plain LLM search found 19%.',
+  intelligence:
+    'Adversary Tracker drafts a weekly Lazarus Group intelligence report. It found 89% of a month’s real stories; Gemini with Google Search found 15%.',
   writing: 'Posts and reports by Lukas Derasmo.',
   upcoming: 'Lined up next: Intelligence Launch Intern at CrowdStrike for Summer 2027, the ROCCA Lab at Vanderbilt, and Pi Alpha Epsilon.',
   organizations: 'Lukas Derasmo’s roles at the Vanderbilt National Defense Society and Vanderbilt Blockchain, plus memberships.',
