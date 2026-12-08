@@ -276,6 +276,7 @@ export function Detail({ card, index, open, selected, onToggle }: Props) {
         <Cover card={card} index={index} shape="sm" />
         <div className="min-w-0 sm:pb-1">
           <h1 className="text-[32px] font-bold leading-none tracking-[-0.015em] text-zinc-900 [overflow-wrap:anywhere] sm:text-[44px]">{card.label}</h1>
+          {card.section?.subtitle && <p className="mt-2 text-[15px] leading-snug text-zinc-600 sm:mt-3 sm:text-[17px]">{card.section.subtitle}</p>}
         </div>
       </div>
 

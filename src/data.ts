@@ -22,6 +22,8 @@ export interface Table {
 export interface Section {
   id: string
   label: string
+  /** A line under the section's title on its own page, saying what's in it. */
+  subtitle?: string
   entries: Entry[]
 }
 
@@ -61,6 +63,7 @@ export const sections: Section[] = [
   {
     id: 'intelligence',
     label: 'Intelligence',
+    subtitle: 'Adversary Tracker tooling and reports',
     entries: [
       {
         id: 'tracker-what',

@@ -79,7 +79,8 @@ export function metaFor(route: Route): Meta {
       }
     case 'card': {
       const card = cardById.get(route.id)!
-      return { title: `${card.label} | ${home}`, description: descriptions[route.id], url: `${SITE}/${route.id}/`, type: 'website' }
+      const name = card.section?.subtitle ? `${card.label}: ${card.section.subtitle}` : card.label
+      return { title: `${name} | ${home}`, description: descriptions[route.id], url: `${SITE}/${route.id}/`, type: 'website' }
     }
     case 'post': {
       const post = postBySlug.get(route.slug)!
