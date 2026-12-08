@@ -126,27 +126,12 @@ function SolvTrace() {
   )
 }
 
-/**
- * Intelligence (Adversary Tracker): five sources feed one tracked group. Three carry real reporting on it and get through;
- * once they've arrived, the kept paths light up.
- */
-const trk: Record<string, Pt> = {
-  s1: [50, 60], s2: [50, 105], s3: [50, 150], s4: [50, 195], s5: [50, 240], lz: [215, 150],
-}
-const trkEdges = ['s1-lz', 's2-lz', 's3-lz', 's4-lz', 's5-lz']
-const trkKept = ['s1-lz', 's3-lz', 's4-lz']
-
 function Tracker() {
   return (
-    <>
-      <Graph nodes={trk} edges={trkEdges} ring={['lz']} />
-      <Reveal className="m-trk-lit">
-        <LitPath nodes={trk} edges={trkKept} end="lz" />
-      </Reveal>
-      {[1, 2, 3].map((n) => (
-        <Dot key={n} className={`m-trk m-trk-${n}`} />
-      ))}
-    </>
+    <div aria-hidden className="tracker-wordmark">
+      <span>Adversary</span>
+      <strong>Tracker</strong>
+    </div>
   )
 }
 
