@@ -159,7 +159,7 @@ export const sections: Section[] = [
             ],
           },
           'Plain search kept landing on the one big headline, the DOJ and FBI action on the $6.3B Binance theft. It missed the vendor research from Unit 42, Cisco Talos, Microsoft, AhnLab and Arctic Wolf. It also can’t show that its sentences came from its sources.',
-          'Plain search wasn’t told to quote word for word, so its 0% shows what you get by default, not the most it could do. Recall is the fairest comparison.',
+          'Plain search was never told to quote word for word, so its 0% is what you get by default. With that instruction it could score higher. Recall is the fairest comparison.',
           '* 88% as first scored. 94% after one unreviewed article (crypto.news on the stolen Binance funds moving) was labeled relevant under the answer key’s existing rule.',
         ],
       },

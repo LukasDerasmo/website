@@ -78,6 +78,31 @@ function Graph({ nodes, edges, ring = [] }: { nodes: Record<string, Pt>; edges: 
 }
 
 /**
+ * The lit copy of a traced path: each edge stops at the rim of its two circles, so no line runs through a hollow node,
+ * and every node on the path gets a lime rim.
+ */
+function LitPath({ nodes, edges, end }: { nodes: Record<string, Pt>; edges: string[]; end: string }) {
+  const r = (k: string) => (k === end ? 9 : 5)
+  const on = [...new Set(edges.flatMap((e) => e.split('-')))].filter((k) => k !== end)
+  return (
+    <Layer className="text-[var(--m-accent)]" style={{ strokeWidth: 1.75 }}>
+      {edges.map((e) => e.split('-')).map(([p, q]) => {
+        const [x1, y1] = nodes[p]
+        const [x2, y2] = nodes[q]
+        const len = Math.hypot(x2 - x1, y2 - y1)
+        const ux = (x2 - x1) / len
+        const uy = (y2 - y1) / len
+        return <line key={p + q} x1={x1 + ux * r(p)} y1={y1 + uy * r(p)} x2={x2 - ux * r(q)} y2={y2 - uy * r(q)} />
+      })}
+      {on.map((k) => (
+        <circle key={k} cx={nodes[k][0]} cy={nodes[k][1]} r="5" fill="var(--m-bg)" />
+      ))}
+      <circle cx={nodes[end][0]} cy={nodes[end][1]} r="4.5" fill="var(--m-accent)" stroke="none" />
+    </Layer>
+  )
+}
+
+/**
  * Projects: the Solv Protocol exploit's proceeds, traced from the exploit wallet across 8 wallets into Tornado Cash.
  * The money splits as it goes, four streams arrive at the mixer, and the traced path lights up.
  */
@@ -92,12 +117,7 @@ function SolvTrace() {
     <>
       <Graph nodes={solv} edges={solvEdges} ring={['tc']} />
       <Reveal className="m-solv-lit">
-        <Layer className="text-[var(--m-accent)]" style={{ strokeWidth: 1.75 }}>
-          {solvEdges.map((e) => e.split('-')).map(([p, q]) => (
-            <line key={p + q} x1={solv[p][0]} y1={solv[p][1]} x2={solv[q][0]} y2={solv[q][1]} />
-          ))}
-          <circle cx={solv.tc[0]} cy={solv.tc[1]} r="4.5" fill="var(--m-accent)" stroke="none" />
-        </Layer>
+        <LitPath nodes={solv} edges={solvEdges} end="tc" />
       </Reveal>
       {[1, 2, 3, 4].map((n) => (
         <Dot key={n} className={`m-solv m-solv-${n}`} />
@@ -121,12 +141,7 @@ function Tracker() {
     <>
       <Graph nodes={trk} edges={trkEdges} ring={['lz']} />
       <Reveal className="m-trk-lit">
-        <Layer className="text-[var(--m-accent)]" style={{ strokeWidth: 1.75 }}>
-          {trkKept.map((e) => e.split('-')).map(([p, q]) => (
-            <line key={p + q} x1={trk[p][0]} y1={trk[p][1]} x2={trk[q][0]} y2={trk[q][1]} />
-          ))}
-          <circle cx={trk.lz[0]} cy={trk.lz[1]} r="4.5" fill="var(--m-accent)" stroke="none" />
-        </Layer>
+        <LitPath nodes={trk} edges={trkKept} end="lz" />
       </Reveal>
       {[1, 2, 3].map((n) => (
         <Dot key={n} className={`m-trk m-trk-${n}`} />
