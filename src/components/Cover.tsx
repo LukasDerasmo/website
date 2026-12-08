@@ -20,9 +20,9 @@ const stone: Look = { bg: '#cfcac1', ink: '#1c1b19', num: '#3f6212', accent: '#4
 const looks: Record<string, Look> = { research: ink, intelligence: stone, writing: paper, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
 
 /** The still part of a drawing: a full-size SVG on a shared 300 x 300 grid. */
-function Layer({ className = '', style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
+function Layer({ className = '', style, viewBox = '0 0 300 300', children }: { className?: string; style?: CSSProperties; viewBox?: string; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 300 300" aria-hidden className={`m-layer ${className}`} style={style} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox={viewBox} aria-hidden className={`m-layer ${className}`} style={style} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
   )
@@ -126,9 +126,9 @@ function SolvTrace() {
   )
 }
 
-function Tracker() {
+function Tracker({ iconOnly = false }: { iconOnly?: boolean } = {}) {
   return (
-    <Layer className="tracker-mark">
+    <Layer className="tracker-mark" viewBox={iconOnly ? '54 54 192 192' : undefined}>
       <rect x="54" y="54" width="192" height="192" rx="6" fill={ink.bg} stroke="none" />
       {/* The A's crossbar doubles as the top of the T. */}
       <g stroke={ink.accent} strokeWidth="8">
@@ -269,6 +269,7 @@ export const Cover = memo(function Cover({ card, index, shape = 'tall', still = 
   const Drawing = drawings[card.id]
   const sm = shape === 'sm'
   const wide = shape === 'wide'
+  const trackerIcon = sm && card.id === 'intelligence'
   return (
     <div
       data-still={still || undefined}
@@ -276,7 +277,7 @@ export const Cover = memo(function Cover({ card, index, shape = 'tall', still = 
       className={`panel relative w-full [container-type:size] ${sm ? 'aspect-square rounded-[8px]' : 'h-full rounded-[16px]'}`}
       style={
         {
-          background: look.bg,
+          background: trackerIcon ? 'transparent' : look.bg,
           color: look.ink,
           '--m-bg': look.bg,
           '--m-accent': look.accent,
@@ -286,10 +287,10 @@ export const Cover = memo(function Cover({ card, index, shape = 'tall', still = 
     >
       <div
         className={`motif absolute aspect-square ${
-          sm ? 'inset-[8%]' : wide ? 'right-[3cqw] top-[3cqw] w-[min(100cqh-18cqw,66cqw)]' : 'left-1/2 top-[10cqw] w-[min(100cqh-30cqw,84cqw)] -translate-x-1/2'
+          sm ? (trackerIcon ? 'inset-0' : 'inset-[8%]') : wide ? 'right-[3cqw] top-[3cqw] w-[min(100cqh-18cqw,66cqw)]' : 'left-1/2 top-[10cqw] w-[min(100cqh-30cqw,84cqw)] -translate-x-1/2'
         }`}
       >
-        <Drawing />
+        {trackerIcon ? <Tracker iconOnly /> : <Drawing />}
       </div>
 
       {!sm && (
