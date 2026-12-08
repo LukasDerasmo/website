@@ -87,7 +87,7 @@ export default function App({ path }: { path: string }) {
 
   useEffect(() => {
     const sync = () => {
-      // An old "#research" link followed from this page: give it the section's own address.
+      // An old "#projects" link followed from this page: give it the section's own address.
       const old = parsePath(`/${decodeURIComponent(window.location.hash.slice(1))}/`)
       if (window.location.hash && old.kind === 'card') history.replaceState(null, '', pathOf(old))
       show(parsePath(window.location.pathname))

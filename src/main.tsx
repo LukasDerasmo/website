@@ -4,8 +4,8 @@ import './index.css'
 import App from './App'
 import { parsePath, pathOf } from './routes'
 
-// Links from before sections had their own pages used "#research"; send them to "/research/".
-// Old section addresses ("/projects/", "/tracker/") also move to where that content lives now.
+// Links from before sections had their own pages used "#projects"; send them to "/projects/".
+// Addresses of merged sections ("/research/") also move to where that content lives now.
 const old = decodeURIComponent(window.location.hash.slice(1))
 const here = old && window.location.pathname === '/' ? parsePath(`/${old}/`) : parsePath(window.location.pathname)
 const canonical = here.kind === 'card' || here.kind === 'post' ? pathOf(here) : null
