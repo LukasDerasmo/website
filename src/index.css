@@ -369,10 +369,6 @@
   [data-still] .m-mark {
     animation: none;
   }
-  /* Labels inside a drawing are too small to read on the little cover beside a section title. */
-  [data-sm] .m-label {
-    display: none;
-  }
   @media (prefers-reduced-motion: reduce) {
     .m-mark {
       animation: none !important;

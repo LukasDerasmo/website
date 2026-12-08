@@ -128,11 +128,6 @@ function Tracker() {
           <circle cx={trk.lz[0]} cy={trk.lz[1]} r="4.5" fill="var(--m-accent)" stroke="none" />
         </Layer>
       </Reveal>
-      <Layer className="m-label">
-        <text x={trk.lz[0]} y={trk.lz[1] + 30} textAnchor="middle" fontSize="11" fill="currentColor" stroke="var(--m-bg)" strokeWidth="5" paintOrder="stroke">
-          Lazarus
-        </text>
-      </Layer>
       {[1, 2, 3].map((n) => (
         <Dot key={n} className={`m-trk m-trk-${n}`} />
       ))}
