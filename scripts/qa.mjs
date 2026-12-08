@@ -25,7 +25,7 @@ const VIEWPORTS = [
   { name: 'phone-320', width: 320, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ]
 
-const CARDS = ['research', 'intelligence', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
+const CARDS = ['intelligence', 'research', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
 const key = (id) => String(CARDS.indexOf(id) + 1)
 const title = (id) => id[0].toUpperCase() + id.slice(1)
 const FIRST = title(CARDS[0])
