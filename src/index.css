@@ -330,26 +330,6 @@
   .m-solv-3 { animation-name: m-solv-3; }
   .m-solv-4 { animation-name: m-solv-4; }
   .m-solv-lit { opacity: 1; animation: m-solv-lit 5s ease-out; }
-  .tracker-wordmark {
-    position: absolute;
-    inset: 15%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-inline: 8cqw;
-    border-radius: 1.75cqw;
-    background: #123a35;
-    color: #f6f4f0;
-    font: 400 9.5cqw/1 Georgia, serif;
-    white-space: nowrap;
-  }
-  .panel:not([data-sm]) .tracker-wordmark {
-    scale: 0.92;
-  }
-  .tracker-wordmark strong {
-    font-size: 13.6cqw;
-    letter-spacing: -0.035em;
-  }
   /* Writing: one line gets highlighted, left to right. */
   .m-highlight { transform-origin: 0 50%; animation: m-highlight 1.2s cubic-bezier(0.22, 0.61, 0.36, 1); }
   /* Upcoming: "now" stops at each date and ends on the last. */

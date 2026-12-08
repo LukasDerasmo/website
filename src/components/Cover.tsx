@@ -128,10 +128,14 @@ function SolvTrace() {
 
 function Tracker() {
   return (
-    <div aria-hidden className="tracker-wordmark">
-      <span>Adversary</span>
-      <strong>Tracker</strong>
-    </div>
+    <Layer className="tracker-mark">
+      <rect x="54" y="54" width="192" height="192" rx="6" fill={ink.bg} stroke="none" />
+      {/* The A's crossbar doubles as the top of the T. */}
+      <g stroke={ink.accent} strokeWidth="8">
+        <path d="M94 196 150 99 206 196" strokeLinecap="square" />
+        <path d="M117 156h66 M150 156v44" strokeLinecap="butt" />
+      </g>
+    </Layer>
   )
 }
 
