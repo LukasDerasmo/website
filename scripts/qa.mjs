@@ -25,9 +25,10 @@ const VIEWPORTS = [
   { name: 'phone-320', width: 320, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ]
 
-const CARDS = ['projects', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
+const CARDS = ['projects', 'adversary-tracker', 'upcoming', 'organizations', 'education', 'toolkit', 'contact']
 const key = (id) => String(CARDS.indexOf(id) + 1)
-const title = (id) => id[0].toUpperCase() + id.slice(1)
+const LABELS = { 'adversary-tracker': 'Adversary Tracker' }
+const title = (id) => LABELS[id] ?? id[0].toUpperCase() + id.slice(1)
 const FIRST = title(CARDS[0])
 const SECOND = title(CARDS[1])
 
@@ -61,7 +62,8 @@ async function overlappingText(page, rootSelector) {
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
       const r = el.getBoundingClientRect()
       const st = getComputedStyle(el)
-      return hasText && r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.opacity !== '0'
+      // Skips screen-reader-only text (1px boxes).
+      return hasText && r.width > 1 && r.height > 1 && st.visibility !== 'hidden' && st.opacity !== '0'
     })
     // Visible part of an element's text: clipped by every overflow container above it.
     const textRect = (el) => {

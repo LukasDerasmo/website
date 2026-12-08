@@ -17,7 +17,7 @@ interface Look {
 const ink: Look = { bg: '#1c1b19', ink: '#f6f4f0', num: '#a3e635', accent: '#a3e635', line: 'rgba(246, 244, 240, 0.42)' }
 const paper: Look = { bg: '#f6f4f0', ink: '#1c1b19', num: '#4d7c0f', accent: '#5b9a0c', line: 'rgba(28, 27, 25, 0.38)' }
 const stone: Look = { bg: '#cfcac1', ink: '#1c1b19', num: '#3f6212', accent: '#4d7c0f', line: 'rgba(28, 27, 25, 0.42)' }
-const looks: Record<string, Look> = { projects: ink, writing: stone, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
+const looks: Record<string, Look> = { projects: ink, 'adversary-tracker': paper, writing: stone, upcoming: paper, organizations: stone, education: paper, toolkit: stone, contact: ink }
 
 /** The still part of a drawing: a full-size SVG on a shared 300 x 300 grid. */
 function Layer({ className = '', style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
@@ -101,6 +101,40 @@ function SolvTrace() {
       </Reveal>
       {[1, 2, 3, 4].map((n) => (
         <Dot key={n} className={`m-solv m-solv-${n}`} />
+      ))}
+    </>
+  )
+}
+
+/**
+ * Adversary Tracker: five sources feed one tracked group. Three carry real reporting on it and get through;
+ * once they've arrived, the kept paths light up.
+ */
+const trk: Record<string, Pt> = {
+  s1: [50, 60], s2: [50, 105], s3: [50, 150], s4: [50, 195], s5: [50, 240], lz: [215, 150],
+}
+const trkEdges = ['s1-lz', 's2-lz', 's3-lz', 's4-lz', 's5-lz']
+const trkKept = ['s1-lz', 's3-lz', 's4-lz']
+
+function Tracker() {
+  return (
+    <>
+      <Graph nodes={trk} edges={trkEdges} ring={['lz']} />
+      <Reveal className="m-trk-lit">
+        <Layer className="text-[var(--m-accent)]" style={{ strokeWidth: 1.75 }}>
+          {trkKept.map((e) => e.split('-')).map(([p, q]) => (
+            <line key={p + q} x1={trk[p][0]} y1={trk[p][1]} x2={trk[q][0]} y2={trk[q][1]} />
+          ))}
+          <circle cx={trk.lz[0]} cy={trk.lz[1]} r="4.5" fill="var(--m-accent)" stroke="none" />
+        </Layer>
+      </Reveal>
+      <Layer className="m-label">
+        <text x={trk.lz[0]} y={trk.lz[1] + 30} textAnchor="middle" fontSize="11" fill="currentColor" stroke="var(--m-bg)" strokeWidth="5" paintOrder="stroke">
+          Lazarus
+        </text>
+      </Layer>
+      {[1, 2, 3].map((n) => (
+        <Dot key={n} className={`m-trk m-trk-${n}`} />
       ))}
     </>
   )
@@ -209,6 +243,7 @@ function Message() {
 
 const drawings: Record<string, () => ReactNode> = {
   projects: SolvTrace,
+  'adversary-tracker': Tracker,
   writing: Page,
   upcoming: Timeline,
   organizations: Groups,

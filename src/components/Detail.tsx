@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { education, honors, memberships, toolkit, type Entry } from '../data'
+import { education, honors, memberships, toolkit, type Entry, type Table } from '../data'
 import type { Card } from '../library'
 import { ContactRows } from './Contact'
 import { Cover } from './Cover'
-import { BackBar } from './Link'
+import { BackBar, External } from './Link'
 import { pad2 } from './primitives'
 import { PostList } from './Writing'
 
@@ -86,13 +86,78 @@ function Track({ id, index, title, sub, meta, open, selected, onToggle, children
   )
 }
 
+/** Numbers side by side. On a phone each row stacks instead, with the column names repeated. */
+function DataTable({ table }: { table: Table }) {
+  const [, ...cols] = table.head
+  return (
+    <>
+      <dl className="divide-y divide-zinc-200 border-y border-zinc-300 text-[14px] leading-snug sm:hidden">
+        {table.rows.map(([first, ...rest]) => (
+          <div key={first} className="py-2.5">
+            <dt className="text-zinc-700">{first}</dt>
+            {rest.map((v, i) => (
+              <dd key={i} className="mt-1 grid grid-cols-[minmax(0,9rem)_1fr] gap-3">
+                <span className="caption pt-[2px]">{cols[i]}</span>
+                <span className={`tnum ${i === 0 ? 'font-medium text-zinc-900' : 'text-zinc-700'}`}>{v}</span>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      <DesktopTable table={table} />
+    </>
+  )
+}
+
+function DesktopTable({ table }: { table: Table }) {
+  return (
+    <div className="-mx-1 hidden py-1 sm:block">
+      <table className="w-full border-collapse text-left text-[13.5px] leading-snug">
+        <caption className="sr-only">{table.caption}</caption>
+        <thead>
+          <tr className="border-b border-zinc-300">
+            {table.head.map((h) => (
+              <th key={h} scope="col" className="caption px-1 pb-2 pr-3 align-bottom font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map(([first, ...rest]) => (
+            <tr key={first} className="border-b border-zinc-200 last:border-0">
+              <th scope="row" className="px-1 py-2 pr-3 align-top font-normal text-zinc-700">
+                {first}
+              </th>
+              {rest.map((v, i) => (
+                <td key={i} className={`px-1 py-2 pr-3 align-top tnum ${i === 0 ? 'font-medium text-zinc-900' : 'text-zinc-700'}`}>
+                  {v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function Writeup({ entry }: { entry: Entry }) {
   return (
     <div className="readout max-w-[calc(72ch+2.5rem)] px-5 py-4">
       <div className="max-w-[72ch] space-y-3 text-[15px] leading-[1.65] text-zinc-800">
-        {entry.writeup.map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
+        {entry.writeup.map((p, i) => (typeof p === 'string' ? <p key={i}>{p}</p> : <DataTable key={i} table={p} />))}
+        {entry.links && (
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
+            {entry.links.map((l) => (
+              <li key={l.href}>
+                <External href={l.href} className="hit inline-block font-medium text-zinc-900 underline decoration-zinc-400 underline-offset-[3px] hover:decoration-zinc-900">
+                  {l.label}
+                </External>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )

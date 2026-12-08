@@ -6,8 +6,17 @@ export interface Entry {
   dates: string
   /** Resume bullets. */
   bullets: string[]
-  /** Full description, shown in one piece when the entry is opened. */
-  writeup: string[]
+  /** Full description, shown in one piece when the entry is opened: paragraphs, and tables where numbers need lining up. */
+  writeup: (string | Table)[]
+  /** Links shown under the write-up. */
+  links?: { label: string; href: string }[]
+}
+
+export interface Table {
+  /** What the table shows, for screen readers. */
+  caption: string
+  head: string[]
+  rows: string[][]
 }
 
 export interface Section {
@@ -103,6 +112,81 @@ export const sections: Section[] = [
           '284,807 card transactions. The features were already PCA-transformed, so none of them had readable names. I used SQL and Power BI to find which ones actually separated fraud from normal activity. Two did.',
           'I set detection thresholds on those two indicators. At those thresholds, about 250 transactions get flagged as likely fraud.',
         ],
+      },
+    ],
+  },
+  {
+    id: 'adversary-tracker',
+    label: 'Adversary Tracker',
+    entries: [
+      {
+        id: 'tracker-what',
+        org: 'What it does',
+        role: 'A weekly Lazarus Group report, drafted for an analyst to finish',
+        dates: 'Runs every Monday',
+        bullets: [
+          'Built a tool that drafts a weekly intelligence report on Lazarus Group from 14 security publishers and 20 web searches',
+          'Every claim is a word-for-word quote with a link to its source, plus checked indicators and MITRE ATT&CK techniques',
+        ],
+        writeup: [
+          'Adversary Tracker follows one threat group, Lazarus Group, the North Korean state hackers, and drafts a weekly intelligence report for an analyst to finish.',
+          'Every Monday it reads 14 security publishers and runs 20 web searches. It keeps only articles where Lazarus is the actor, and quotes each one word for word with a link to the source. It also pulls checked indicators (hashes, domains, CVEs) and MITRE ATT&CK techniques.',
+          'A GitHub Actions workflow runs it on a schedule and opens the draft as a pull request. The tool does the collection and the evidence. The analyst writes the judgments.',
+        ],
+        links: [
+          { label: 'Code on GitHub', href: 'https://github.com/LukasDerasmo/adversary-tracker' },
+          { label: 'A sample weekly draft', href: 'https://github.com/LukasDerasmo/adversary-tracker/pull/26' },
+        ],
+      },
+      {
+        id: 'tracker-vs-llm',
+        org: 'Tool vs plain LLM search',
+        role: '30 days of Lazarus reporting, scored against the same answer key',
+        dates: '9 real stories',
+        bullets: ['Found 8 of 9 real Lazarus stories in a month, against 19% for Gemini with Google Search grounding'],
+        writeup: [
+          'The baseline is Gemini with Google Search grounding, asked the question an analyst would type, sampled 3 times. Both are scored against the same answer key: 9 stories a human picked as the month’s real Lazarus news.',
+          {
+            caption: 'Adversary Tracker compared with plain LLM search',
+            head: ['Measure', 'Adversary Tracker', 'Plain LLM search'],
+            rows: [
+              ['Real stories found (recall)', '89% (8 of 9)', '19% (mean of 33%, 22%, 0%)'],
+              ['Items actually about the group (precision)', '94%*', '67%'],
+              ['Quotes found word for word in the cited source', '100% (enforced)', '0%'],
+              ['Cited source names the group', '100% (enforced)', '86%'],
+              ['Wikipedia or profile pages cited as news', '0', '1'],
+              ['Checked ATT&CK IDs and indicators', 'Yes', 'No'],
+            ],
+          },
+          'Plain search kept landing on the one big headline, the DOJ and FBI action on the $6.3B Binance theft. It missed the vendor research from Unit 42, Cisco Talos, Microsoft, AhnLab and Arctic Wolf. It also can’t show that its sentences came from its sources.',
+          'Plain search wasn’t told to quote word for word, so its 0% shows what you get by default, not the most it could do. Recall is the fairest comparison.',
+          '* 88% as first scored. 94% after one unreviewed article (crypto.news on the stolen Binance funds moving) was labeled relevant under the answer key’s existing rule.',
+        ],
+      },
+      {
+        id: 'tracker-tested',
+        org: 'How it was tested',
+        role: 'An answer key, a six-check scorecard and 163 offline tests',
+        dates: '163 offline tests',
+        bullets: ['Raised precision from 62% to 94% and cut model errors from 52% to 0%, measured against a hand-built answer key'],
+        writeup: [
+          'The answer key is a file of 9 real stories from the 30 days before Dec 8, 2026, plus labels for articles that are off-topic. Each run is scored on six checks, each with a target.',
+          {
+            caption: 'Scorecard for the final evaluation run',
+            head: ['Check', 'Result', 'Target'],
+            rows: [
+              ['Recall', '89%', '80% or more'],
+              ['Precision', '94%, 0 known-irrelevant kept', '90% or more'],
+              ['Indicator integrity', '9 of 9 verbatim, 0 fake CVEs, 0 benign platforms listed as IOCs', '100%'],
+              ['Model errors', '0 of 45 calls rejected', 'Under 15%'],
+              ['What’s New', '8 of 8 stories have a verified quote, grouped by story', 'All'],
+              ['Runtime', '11.5 min, 20 searches, 45 model calls', 'Under 15 min'],
+            ],
+          },
+          'From the first measured run to the final one, precision rose from 62% to 94% and model errors fell from 52% to 0%. There are 163 offline tests. Each fix was re-run live against the answer key, and an independent review pass checked the scoring.',
+          'The limits. Precision moves a few points from run to run, because the model reads the same article slightly differently each time. The one missed story, a CYFIRMA report, was never found by any source. The same code on a second group, Volt Typhoon, found 0 of 4 stories, so for now it’s tuned for Lazarus.',
+        ],
+        links: [{ label: 'The evaluation run', href: 'https://github.com/LukasDerasmo/adversary-tracker/actions/runs/47993620054' }],
       },
     ],
   },

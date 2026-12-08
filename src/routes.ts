@@ -47,6 +47,8 @@ export function allRoutes(): Route[] {
 const descriptions: Record<string, string> = {
   projects:
     'Investigations and research by Lukas Derasmo: a Solv Protocol exploit post-mortem, Beijing’s pressure on Hong Kong and Taiwan, and credit card fraud detection.',
+  'adversary-tracker':
+    'Adversary Tracker drafts a weekly Lazarus Group report from 14 security publishers. It found 8 of 9 real stories in a month; plain LLM search found 19%.',
   writing: 'Posts and reports by Lukas Derasmo.',
   upcoming: 'Lined up next: Intelligence Launch Intern at CrowdStrike for Summer 2027, the ROCCA Lab at Vanderbilt, and Pi Alpha Epsilon.',
   organizations: 'Lukas Derasmo’s roles at the Vanderbilt National Defense Society and Vanderbilt Blockchain, plus memberships.',
