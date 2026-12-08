@@ -272,13 +272,7 @@ export const sections: Section[] = [
  * Intelligence reports, newest first, listed under the Adversary Tracker rows. While the list is empty its heading is hidden.
  * Add one line per report: its title, date and where it's published.
  */
-export const reports: { title: string; date: string; href: string }[] = [
-  {
-    title: 'Lazarus Group report draft',
-    date: 'Dec 8, 2026',
-    href: 'https://github.com/LukasDerasmo/adversary-tracker/blob/main/reports/drafts/2026-12-08-lazarus-group.md',
-  },
-]
+export const reports: { title: string; date: string; href: string }[] = []
 
 /** Clubs and societies without a separate role write-up. */
 export const memberships = [
