@@ -166,7 +166,7 @@ export const sections: Section[] = [
             ],
           },
           'Across the three most recent eval runs, plain search found 22%, 19% and 15% of the stories. The tool found 89% each time. Plain search kept landing on the one big headline, the Justice Department’s action on the Binance theft, and missed the vendor research from Unit 42, Cisco Talos, Microsoft, AhnLab and Arctic Wolf.',
-          'One caveat: plain search was never told to quote word for word, so its 0% is what you get by default. With that instruction it could score higher. Recall is the fairest comparison.',
+          'One caveat: plain search wasn’t told to quote word for word, so its 0% is what you get by default, not the most it could do. Recall is the fairest comparison.',
         ],
         links: [{ label: 'The eval run behind these numbers', href: 'https://github.com/LukasDerasmo/adversary-tracker/actions/runs/47998537074' }],
       },
@@ -178,7 +178,7 @@ export const sections: Section[] = [
         bullets: [
           'Scored every change against a hand-built answer key with six pass/fail checks; all six pass on the latest live run',
           'Took precision from 62% to 95% and model errors from 52% to 2%',
-          '186 offline tests, plus an independent review of the scoring itself',
+          '187 offline tests, plus an independent review of the scoring itself',
         ],
         writeup: [
           'Every change was tested the same way: a live run over the 30 days before December 8, 2026, scored against the answer key on six checks. The latest run passes all six.',
@@ -194,7 +194,7 @@ export const sections: Section[] = [
               ['Runtime', '12.3 minutes, 20 searches, 48 model calls', 'Under 15 minutes'],
             ],
           },
-          'From the first measured run to the latest, precision went from 62% to 95% and model errors from 52% to 2%. There are 186 offline tests, and an independent review pass checked the scoring itself.',
+          'From the first measured run to the latest, precision went from 62% to 95% and model errors from 52% to 2%. There are 187 offline tests, and an independent review pass checked the scoring itself.',
           'It has limits. Precision moves a few points between runs, because the model reads the same article slightly differently each time. One story, a CYFIRMA report, was never found by any source. On a second group, Volt Typhoon, it found 0 of 4 stories, so for now it’s tuned for Lazarus.',
         ],
         links: [{ label: 'The eval run', href: 'https://github.com/LukasDerasmo/adversary-tracker/actions/runs/47998537074' }],
